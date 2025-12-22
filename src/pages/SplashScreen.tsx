@@ -5,70 +5,90 @@ import Animated, {
   useAnimatedStyle,
   withTiming,
   withDelay,
-  interpolate,
   Easing,
 } from 'react-native-reanimated';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from './MainStack';
+
+type SplashNavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'SplashScreen'
+>;
 
 export default function SplashScreen() {
+  const navigation = useNavigation<SplashNavProp>();
+
   // shared values
   const rotation = useSharedValue(0);
-  const morph = useSharedValue(1); // 1 = ring, 0 = box
+  const loaderOpacity = useSharedValue(1);
+
   const logoScale = useSharedValue(0.85);
   const logoOpacity = useSharedValue(0);
+  const logoTranslateY = useSharedValue(10);
 
   useEffect(() => {
-    // 1. subtle loader rotation
+    // 1️⃣ Rotate loader once
     rotation.value = withTiming(360, {
       duration: 1200,
       easing: Easing.linear,
     });
 
-    // 2. ring → box (slower & smoother)
-    morph.value = withDelay(
-      900,
-      withTiming(0, {
-        duration: 600,
-        easing: Easing.out(Easing.exp),
-      })
-    );
-
-    // 3. logo fade & scale in
+    // 2️⃣ Logo fade + scale + lift
     logoOpacity.value = withDelay(
-      1200,
+      900,
       withTiming(1, { duration: 500 })
     );
 
     logoScale.value = withDelay(
-      1200,
+      900,
       withTiming(1, {
         duration: 600,
         easing: Easing.out(Easing.cubic),
       })
     );
+
+    logoTranslateY.value = withDelay(
+      900,
+      withTiming(0, {
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
+      })
+    );
+
+    // 3️⃣ Fade out loader
+    loaderOpacity.value = withDelay(
+      1100,
+      withTiming(0, { duration: 600 })
+    );
+
+    // 4️⃣ Navigate to next screen
+    const timeout = setTimeout(() => {
+      navigation.replace('Onboard');
+    }, 4000);
+
+    return () => clearTimeout(timeout);
   }, []);
 
-  // loader morph animation
-  const loaderStyle = useAnimatedStyle(() => {
-    return {
-      width: interpolate(morph.value, [0, 1], [160, 60]),
-      height: 60,
-      borderRadius: interpolate(morph.value, [0, 1], [16, 30]),
-      borderWidth: morph.value > 0.5 ? 5 : 0,
-      borderColor: '#2EE6A6',
-      borderTopColor: 'transparent',
-      backgroundColor: morph.value > 0.5 ? 'transparent' : '#2EE6A6',
-      justifyContent: 'center',
-      alignItems: 'center',
-      transform: [
-        { rotate: `${rotation.value}deg` },
-      ],
-    };
-  });
+  // loader animation
+  const loaderStyle = useAnimatedStyle(() => ({
+    opacity: loaderOpacity.value,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: 5,
+    borderColor: '#2EE6A6',
+    borderTopColor: 'transparent',
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
 
   // logo animation
   const logoStyle = useAnimatedStyle(() => ({
     opacity: logoOpacity.value,
-    transform: [{ scale: logoScale.value }],
+    transform: [
+      { scale: logoScale.value },
+      { translateY: logoTranslateY.value },
+    ],
   }));
 
   return (
@@ -99,7 +119,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
   logo: {
-    width: 180,
-    height: 60,
+    width: 240,
+    height: 90,
   },
 });
