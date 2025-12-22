@@ -28,13 +28,12 @@ export default function SplashScreen() {
   const logoTranslateY = useSharedValue(10);
 
   useEffect(() => {
-    // 1️⃣ Rotate loader once
+
     rotation.value = withTiming(360, {
       duration: 1200,
       easing: Easing.linear,
     });
 
-    // 2️⃣ Logo fade + scale + lift
     logoOpacity.value = withDelay(
       900,
       withTiming(1, { duration: 500 })
@@ -56,13 +55,13 @@ export default function SplashScreen() {
       })
     );
 
-    // 3️⃣ Fade out loader
+
     loaderOpacity.value = withDelay(
       1100,
       withTiming(0, { duration: 600 })
     );
 
-    // 4️⃣ Navigate to next screen
+
     const timeout = setTimeout(() => {
       navigation.replace('Onboard');
     }, 4000);
@@ -70,7 +69,6 @@ export default function SplashScreen() {
     return () => clearTimeout(timeout);
   }, []);
 
-  // loader animation
   const loaderStyle = useAnimatedStyle(() => ({
     opacity: loaderOpacity.value,
     width: 60,
