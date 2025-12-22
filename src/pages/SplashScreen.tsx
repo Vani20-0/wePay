@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Image } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -10,90 +10,80 @@ import Animated, {
 } from 'react-native-reanimated';
 
 export default function SplashScreen() {
-  // Shared values (run on UI thread)
+  // shared values
   const rotation = useSharedValue(0);
-  const morph = useSharedValue(1); // 1 = circle, 0 = rectangle
-  const boxShiftX = useSharedValue(0);
-  const payOpacity = useSharedValue(0);
-  const weOpacity = useSharedValue(0);
-  
+  const morph = useSharedValue(1); // 1 = ring, 0 = box
+  const logoScale = useSharedValue(0.85);
+  const logoOpacity = useSharedValue(0);
+
   useEffect(() => {
-    // Step 1: Rotate loader (0-1000ms)
+    // 1. subtle loader rotation
     rotation.value = withTiming(360, {
-      duration: 1000,
+      duration: 1200,
       easing: Easing.linear,
     });
-    
-    // Step 2: Morph to rectangle (1000-1500ms)
+
+    // 2. ring → box (slower & smoother)
     morph.value = withDelay(
-      1000,
+      900,
       withTiming(0, {
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
+        duration: 600,
+        easing: Easing.out(Easing.exp),
       })
     );
-    
-    // Step 3: Shift rectangle to right (1500-2000ms)
-    boxShiftX.value = withDelay(
-      1500,
-      withTiming(40, {
-        duration: 500,
-        easing: Easing.out(Easing.cubic),
-      })
+
+    // 3. logo fade & scale in
+    logoOpacity.value = withDelay(
+      1200,
+      withTiming(1, { duration: 500 })
     );
-    
-    // Step 4: Show "pay" text (2000ms)
-    payOpacity.value = withDelay(
-      2000,
+
+    logoScale.value = withDelay(
+      1200,
       withTiming(1, {
-        duration: 300,
-      })
-    );
-    
-    // Step 5: Show "we" text (2000ms)
-    weOpacity.value = withDelay(
-      2000,
-      withTiming(1, {
-        duration: 300,
+        duration: 600,
+        easing: Easing.out(Easing.cubic),
       })
     );
   }, []);
-  
-  // Animated styles
-  const boxStyle = useAnimatedStyle(() => {
+
+  // loader morph animation
+  const loaderStyle = useAnimatedStyle(() => {
     return {
-      borderRadius: interpolate(morph.value, [0, 1], [12, 50]),
-      width: interpolate(morph.value, [0, 1], [80, 100]),
-      height: interpolate(morph.value, [0, 1], [60, 100]),
+      width: interpolate(morph.value, [0, 1], [160, 60]),
+      height: 60,
+      borderRadius: interpolate(morph.value, [0, 1], [16, 30]),
+      borderWidth: morph.value > 0.5 ? 5 : 0,
+      borderColor: '#2EE6A6',
+      borderTopColor: 'transparent',
+      backgroundColor: morph.value > 0.5 ? 'transparent' : '#2EE6A6',
+      justifyContent: 'center',
+      alignItems: 'center',
       transform: [
         { rotate: `${rotation.value}deg` },
-        { translateX: boxShiftX.value },
       ],
     };
   });
-  
-  const payTextStyle = useAnimatedStyle(() => {
-    return {
-      opacity: payOpacity.value,
-    };
-  });
-  
-  const weTextStyle = useAnimatedStyle(() => {
-    return {
-      opacity: weOpacity.value,
-    };
-  });
-  
+
+  // logo animation
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value,
+    transform: [{ scale: logoScale.value }],
+  }));
+
   return (
     <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Animated.View style={[styles.box, boxStyle]}>
-          <Animated.Text style={[styles.payText, payTextStyle]}>
-            pay
-          </Animated.Text>
-        </Animated.View>
-        <Animated.Text style={[styles.weText, weTextStyle]}>we</Animated.Text>
-      </View>
+      {/* Loader */}
+      <Animated.View style={loaderStyle} />
+
+      {/* Logo */}
+      <Animated.View style={[styles.logoWrapper, logoStyle]}>
+        <Image
+          source={require('../assets/wepay.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </Animated.View>
     </View>
   );
 }
@@ -101,30 +91,15 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF', // white background
+    backgroundColor: '#FFFFFF',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  logoWrapper: {
+    position: 'absolute',
   },
-  box: {
-    backgroundColor: '#2EE6A6', // fintech accent
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  payText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-  },
-  weText: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#0B1C2D',
-    letterSpacing: -0.5,
-    marginLeft: 8,
+  logo: {
+    width: 180,
+    height: 60,
   },
 });
