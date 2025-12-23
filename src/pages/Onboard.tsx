@@ -1,10 +1,21 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Dimensions, Image } from 'react-native';
 import s from 'twrnc';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from './MainStack';
+
+type OnboardNavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Welcome'
+>;
 
 const { width } = Dimensions.get('window');
 
-export default function SignUpScreen() {
+export default function Onboard() {
+
+  const navigation = useNavigation<OnboardNavProp>();
+
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +46,7 @@ export default function SignUpScreen() {
       <View style={s`px-4 pt-10`}>
         {/* Header with Back Button and Logo */}
         <View style={s`flex-row items-center justify-between mb-6`}>
-          <TouchableOpacity style={s`w-8 h-12 items-center justify-center`}>
+          <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
             <Text style={s`text-3xl text-gray-700`}>‹</Text>
           </TouchableOpacity>
           
