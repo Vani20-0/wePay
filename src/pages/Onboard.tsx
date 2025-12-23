@@ -32,14 +32,14 @@ export default function SignUpScreen() {
 
   return (
     <ScrollView style={s`flex-1 bg-white`}>
-      <View style={s`px-4 pt-15`}>
+      <View style={s`px-4 pt-10`}>
         {/* Header with Back Button and Logo */}
         <View style={s`flex-row items-center justify-between mb-6`}>
-          <TouchableOpacity style={s`w-8 h-8 items-center justify-center`}>
-            <Text style={s`text-xl text-gray-700`}>‹</Text>
+          <TouchableOpacity style={s`w-8 h-12 items-center justify-center`}>
+            <Text style={s`text-3xl text-gray-700`}>‹</Text>
           </TouchableOpacity>
           
-           <View style={s`items-center mt-8`}>
+           <View style={s`items-center`}>
           <Image
             source={require('../assets/wepay.png')}
             style={{ width: 110, height: 110, resizeMode: 'contain' }}
@@ -93,7 +93,7 @@ export default function SignUpScreen() {
             secureTextEntry={!showPassword}
           />
           <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Text style={s`text-green-600 text-xs`}>{showPassword ? '👁' : '👁‍🗨'}</Text>
+            <Text style={s`text-green-600 text-lg`}>{showPassword ? '👁' : '👁‍🗨'}</Text>
           </TouchableOpacity>
         </View>
         <Text style={s`text-green-600 text-xs mb-4`}>Looks Nice</Text>
@@ -101,7 +101,6 @@ export default function SignUpScreen() {
         {/* Confirm Password Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Confirm Password</Text>
         <View style={s`flex-row items-center border-2 ${passwordsMatch ? 'border-green-600' : 'border-red-500'} rounded-lg px-3 py-2 mb-1`}>
-          <Text style={s`text-gray-400 mr-2 text-sm`}>🔒</Text>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
             placeholder="****************"
@@ -110,7 +109,7 @@ export default function SignUpScreen() {
             secureTextEntry={!showConfirmPassword}
           />
           <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-            <Text style={s`${passwordsMatch ? 'text-green-600' : 'text-red-500'} text-xs`}>
+            <Text style={s`${passwordsMatch ? 'text-green-600' : 'text-red-500'} text-lg`}>
               {showConfirmPassword ? '👁' : '👁‍🗨'}
             </Text>
           </TouchableOpacity>
@@ -124,13 +123,13 @@ export default function SignUpScreen() {
 
         {/* Terms Checkbox */}
         <TouchableOpacity 
-          style={s`flex-row items-start mb-6`}
+          style={s`flex-row items-start mb-6 mt-4`}
           onPress={() => setAgreedToTerms(!agreedToTerms)}
         >
           <View style={s`w-5 h-5 border-2 ${agreedToTerms ? 'bg-green-600 border-green-600' : 'border-gray-300'} rounded mr-2.5 items-center justify-center mt-0.5`}>
             {agreedToTerms && <Text style={s`text-white text-xs font-bold`}>✓</Text>}
           </View>
-          <Text style={s`flex-1 text-gray-600 text-xs`}>
+          <Text style={s`flex-1 text-gray-600 text-md`}>
             I certify that I am 18 years of age or older, and I agree to the{' '}
             <Text style={s`text-green-600 font-semibold`}>User Agreement</Text>
             {' '}and{' '}
@@ -143,7 +142,7 @@ export default function SignUpScreen() {
           style={s`${isFormValid() ? 'bg-green-700' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
         >
-          <Text style={s`text-white text-center font-semibold text-base`}>
+          <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue
           </Text>
         </TouchableOpacity>
