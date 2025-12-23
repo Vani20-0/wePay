@@ -4,10 +4,12 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
+import Welcome from './Welcome';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
+  Welcome: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -25,6 +27,11 @@ export default function MainStack() {
         <Stack.Screen
           name="Onboard"
           component={Onboard}
+          options={{headerShown: false}}
+        />
+        <Stack.Screen
+          name="Welcome"
+          component={Welcome}
           options={{headerShown: false}}
         />
       </Stack.Navigator>
