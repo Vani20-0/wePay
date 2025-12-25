@@ -1,6 +1,6 @@
 const express = require('express');
 const dotenv = require('dotenv');
-const {sendOtp, verifyOtp, profile} = require('../controllers/userController');
+const {sendOtp, verifyOtp} = require('../controllers/userController');
 
 dotenv.config({path: './.env'});
 
