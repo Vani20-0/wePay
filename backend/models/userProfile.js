@@ -32,6 +32,14 @@ const userProfileSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    password:{
+        type:String,
+        required:true,
+    },
+    balance:{
+        type:Number,
+        default:0,
+    },
 },
     {
     timestamps: true

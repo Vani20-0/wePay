@@ -4,7 +4,7 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 
 const userRoutes = require('./routes/userRoute');
-const loginRoutes = require('./routes/loginRoute');
+const loginRoutes = require('./routes/userPRoute');
 
 dotenv.config({path: '../.env'});
 
