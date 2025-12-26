@@ -4,6 +4,7 @@ import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
+import StatusBar from '../components/statusbar';
 
 type OnboardNavProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -42,9 +43,10 @@ export default function Onboard() {
 
   return (
     <ScrollView style={s`flex-1 bg-white`}>
+      
       <View style={s`px-4 pt-5`}>
         {/* Header with Back Button and Logo */}
-        <View style={s`flex-row items-center justify-between mb-6`}>
+        <View style={s`flex-row items-center justify-between `}>
           <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
             <Text style={s`text-3xl text-gray-700`}>‹</Text>
           </TouchableOpacity>
@@ -54,11 +56,11 @@ export default function Onboard() {
             source={require('../assets/wepay.png')}
             style={{ width: 150, height: 135, resizeMode: 'contain' }}
           />
+        </View> 
+          <View style={s`w-8`} /> 
         </View>
-          
-          <View style={s`w-8`} />
-        </View>
-
+        <StatusBar currentStep={0} totalSteps={3} />
+  
         {/* Title and Subtitle */}
         <Text style={s`text-2xl font-bold text-gray-900 mb-1`}>
           Create your account

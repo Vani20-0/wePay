@@ -10,6 +10,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
+import StatusBar from '../components/statusbar';
 import s from 'twrnc';
 
 type WelcomeNavProp = NativeStackNavigationProp<
@@ -21,6 +22,7 @@ export default function Welcome() {
     const navigation = useNavigation<WelcomeNavProp>();
   return (
     <SafeAreaView style={s`flex-1 bg-white`}>
+      <StatusBar currentStep={1} totalSteps={2} />
       <ScrollView
         contentContainerStyle={s`flex-grow`}
         showsVerticalScrollIndicator={false}

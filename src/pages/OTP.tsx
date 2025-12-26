@@ -12,6 +12,7 @@ import s from 'twrnc';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from './MainStack';
+import StatusBar from '../components/statusbar';
 
 type OTPNavProp = NativeStackNavigationProp<RootStackParamList, 'OTP'>;
 
@@ -77,9 +78,9 @@ export default function OTP({route}: any) {
             style={{ width: 150, height: 135, resizeMode: 'contain' }}
           />
         </View>
-          
           <View style={s`w-8`} />
         </View>
+        <StatusBar currentStep={1} totalSteps={2} />
 
         <Text style={s`text-3xl font-bold text-black text-center mb-6`}>
           Verification Code
