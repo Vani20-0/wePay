@@ -6,6 +6,7 @@ import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
 import Welcome from './Welcome';
 import Profile from './Profile';
+import { ProfileProvider } from '../services/ProfileContext'; 
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -19,29 +20,31 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export default function MainStack() {
   
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="SplashScreen">
-        <Stack.Screen
-          name="SplashScreen"
-          component={SplashScreen}
-          options={{headerShown: false}}
-        />
-        <Stack.Screen
-          name="Onboard"
-          component={Onboard}
-          options={{headerShown: false}}
-        />
-        <Stack.Screen
-          name="Welcome"
-          component={Welcome}
-          options={{headerShown: false}}
-        />
-        <Stack.Screen
-          name="Profile"
-          component={Profile}
-          options={{headerShown: false}}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <ProfileProvider> {/* Wrap everything with ProfileProvider */}
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="SplashScreen">
+          <Stack.Screen
+            name="SplashScreen"
+            component={SplashScreen}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Onboard"
+            component={Onboard}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Welcome"
+            component={Welcome}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Profile"
+            component={Profile}
+            options={{headerShown: false}}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </ProfileProvider>
   );
 }

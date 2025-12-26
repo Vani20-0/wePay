@@ -1,17 +1,67 @@
+// src/pages/Profile.tsx
 import React from 'react';
-import s from 'twrnc';
-import { View, Text, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
+import { 
+  View, 
+  Text, 
+  ScrollView, 
+  TouchableOpacity, 
+  StatusBar,
+  ActivityIndicator,
+  RefreshControl 
+} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useProfile } from '../services/ProfileContext';
+import s from 'twrnc';
 
 export default function ProfilePage() {
+  const { profile, loading, error, refreshProfile } = useProfile();
+
+  const onRefresh = () => {
+    refreshProfile();
+  };
+
+  // Show loading state
+  if (loading && !profile) {
+    return (
+      <View style={s`flex-1 bg-gray-50 items-center justify-center`}>
+        <ActivityIndicator size="large" color="#3b82f6" />
+        <Text style={s`mt-4 text-gray-600`}>Loading profile...</Text>
+      </View>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <View style={s`flex-1 bg-gray-50 items-center justify-center px-6`}>
+        <Icon name="error-outline" size={60} color="#ef4444" />
+        <Text style={s`mt-4 text-lg text-gray-800 font-semibold`}>Something went wrong</Text>
+        <Text style={s`mt-2 text-gray-600 text-center`}>{error}</Text>
+        <TouchableOpacity 
+          onPress={refreshProfile}
+          style={s`mt-6 bg-blue-500 px-6 py-3 rounded-full`}
+        >
+          <Text style={s`text-white font-semibold`}>Try Again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <View style={s`flex-1 bg-gray-50`}>
-      <ScrollView>
-
+      <StatusBar backgroundColor="#dbeafe" barStyle="dark-content" />
+      <ScrollView 
+        refreshControl={
+          <RefreshControl
+            refreshing={loading && !!profile}
+            onRefresh={onRefresh}
+            colors={['#3b82f6']}
+            tintColor="#3b82f6"
+          />
+        }
+      >
         {/* Header */}
-        <View style={s`bg-gradient-to-br from-blue-200 to-blue-300 px-6 pt-6 pb-8 rounded-b-3xl`}>
+        <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
             <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
               <Icon name="person" color="#60a5fa" size={24} />
@@ -22,27 +72,37 @@ export default function ProfilePage() {
           {/* Profile Card */}
           <View style={s`bg-white rounded-3xl p-6 shadow-lg`}>
             <View style={s`flex-row items-center gap-4 mb-6`}>
-              <View style={s`w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full items-center justify-center`}>
+              <View style={s`w-16 h-16 bg-blue-500 rounded-full items-center justify-center`}>
                 <Icon name="person" color="white" size={32} />
               </View>
               <View>
-                <Text style={s`text-lg font-bold text-gray-800`}>Shubham Yadav</Text>
-                <Text style={s`text-sm text-gray-500`}>hello123@gmail.com</Text>
+                <Text style={s`text-lg font-bold text-gray-800`}>
+                  {profile?.name || 'Loading...'}
+                </Text>
+                <Text style={s`text-sm text-gray-500`}>
+                  {profile?.email || 'loading...@gmail.com'}
+                </Text>
               </View>
             </View>
 
             {/* Stats */}
             <View style={s`flex-row justify-around gap-4`}>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-gray-800`}>156</Text>
+                <Text style={s`text-2xl font-bold text-gray-800`}>
+                  {profile?.stats?.transactions || '0'}
+                </Text>
                 <Text style={s`text-xs text-gray-500`}>transactions</Text>
               </View>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-blue-500`}>2.1k</Text>
+                <Text style={s`text-2xl font-bold text-blue-500`}>
+                  {profile?.stats?.received || '0'}
+                </Text>
                 <Text style={s`text-xs text-gray-500`}>received</Text>
               </View>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-red-500`}>5.6k</Text>
+                <Text style={s`text-2xl font-bold text-red-500`}>
+                  {profile?.stats?.sent || '0'}
+                </Text>
                 <Text style={s`text-xs text-gray-500`}>sent</Text>
               </View>
             </View>
@@ -55,14 +115,19 @@ export default function ProfilePage() {
           <View>
             <Text style={s`text-sm font-semibold text-gray-500 mb-3`}>Account</Text>
             <View style={s`bg-white rounded-2xl shadow-sm overflow-hidden`}>
-              <TouchableOpacity style={s`flex-row items-center justify-between p-4`}>
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={() => console.log('Navigate to Personal Info')}
+              >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
                     <Icon name="person-outline" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Personal information</Text>
-                    <Text style={s`text-xs text-gray-500`}>Name, Phone number, email</Text>
+                    <Text style={s`text-xs text-gray-500`}>
+                      {profile?.accountInfo?.phoneNumber || 'Add phone number'}
+                    </Text>
                   </View>
                 </View>
                 <Icon name="chevron-right" color="#9ca3af" size={20} />
@@ -70,7 +135,10 @@ export default function ProfilePage() {
 
               <View style={s`h-px bg-gray-100 mx-4`} />
 
-              <TouchableOpacity style={s`flex-row items-center justify-between p-4`}>
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={() => console.log('Navigate to Payment Methods')}
+              >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
                     <Icon name="credit-card" color="#3b82f6" size={24} />
@@ -85,14 +153,19 @@ export default function ProfilePage() {
 
               <View style={s`h-px bg-gray-100 mx-4`} />
 
-              <TouchableOpacity style={s`flex-row items-center justify-between p-4`}>
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={() => console.log('Navigate to Security')}
+              >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
                     <Icon name="security" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Security and Privacy</Text>
-                    <Text style={s`text-xs text-gray-500`}>PIN, biometrics, passwords</Text>
+                    <Text style={s`text-xs text-gray-500`}>
+                      {profile?.accountInfo?.verified ? 'Verified ✓' : 'Not verified'}
+                    </Text>
                   </View>
                 </View>
                 <Icon name="chevron-right" color="#9ca3af" size={20} />
@@ -104,7 +177,10 @@ export default function ProfilePage() {
           <View>
             <Text style={s`text-sm font-semibold text-gray-500 mb-3`}>App</Text>
             <View style={s`bg-white rounded-2xl shadow-sm overflow-hidden`}>
-              <TouchableOpacity style={s`flex-row items-center justify-between p-4`}>
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={() => console.log('Navigate to Notifications')}
+              >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
                     <Icon name="notifications-none" color="#3b82f6" size={24} />
@@ -119,7 +195,10 @@ export default function ProfilePage() {
 
               <View style={s`h-px bg-gray-100 mx-4`} />
 
-              <TouchableOpacity style={s`flex-row items-center justify-between p-4`}>
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={() => console.log('Navigate to Settings')}
+              >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
                     <Icon name="settings" color="#3b82f6" size={24} />
@@ -132,6 +211,23 @@ export default function ProfilePage() {
                 <Icon name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
             </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={s`mt-8 gap-3`}>
+            <TouchableOpacity 
+              style={s`bg-white border border-gray-200 rounded-2xl p-4 items-center`}
+              onPress={() => console.log('Help pressed')}
+            >
+              <Text style={s`text-gray-800 font-semibold`}>Help & Support</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={s`bg-red-50 border border-red-200 rounded-2xl p-4 items-center`}
+              onPress={() => console.log('Logout pressed')}
+            >
+              <Text style={s`text-red-600 font-semibold`}>Log Out</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </ScrollView>

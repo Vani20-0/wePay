@@ -1,0 +1,70 @@
+// src/services/api.ts
+
+// Mock data for development
+const mockUserData = {
+  name: "Priyanka Ghimire",
+  email: "hello123@gmail.com",
+  stats: {
+    transactions: 156,
+    received: 2100,
+    sent: 5600
+  },
+  accountInfo: {
+    phoneNumber: "+1 234-567-8900",
+    verified: true
+  }
+};
+
+// Simulate API delay
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// API Service - Use this structure for real APIs later
+export const apiService = {
+  // Mock API methods for now
+  async getUserProfile() {
+    await delay(800); // Simulate network delay
+    return {
+      success: true,
+      data: mockUserData,
+      message: "Profile data fetched successfully"
+    };
+  },
+
+  async updateUserProfile(profileData: any) {
+    await delay(500);
+    console.log("Profile updated:", profileData);
+    return {
+      success: true,
+      message: "Profile updated successfully"
+    };
+  },
+
+  async getTransactionStats() {
+    await delay(600);
+    return {
+      success: true,
+      data: mockUserData.stats
+    };
+  }
+};
+
+// For TypeScript types
+export interface UserProfile {
+  name: string;
+  email: string;
+  stats: {
+    transactions: number;
+    received: number;
+    sent: number;
+  };
+  accountInfo: {
+    phoneNumber: string;
+    verified: boolean;
+  };
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  message?: string;
+}
