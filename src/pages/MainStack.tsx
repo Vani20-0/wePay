@@ -5,11 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
 import Welcome from './Welcome';
+import Profile from './Profile';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
   Welcome: undefined;
+  Profile: undefined
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -32,6 +34,11 @@ export default function MainStack() {
         <Stack.Screen
           name="Welcome"
           component={Welcome}
+          options={{headerShown: false}}
+        />
+        <Stack.Screen
+          name="Profile"
+          component={Profile}
           options={{headerShown: false}}
         />
       </Stack.Navigator>
