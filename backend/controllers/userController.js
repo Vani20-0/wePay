@@ -4,6 +4,7 @@ const otpGenerator = require("otp-generator");
 const dotenv = require('dotenv');
 const {generateToken} = require('../middleware/authorization')
 dotenv.config({path: "../.env"});
+const userProfile = require("../models/userProfile");
 
 const sendOtp = async (req, res) => {
     try {
@@ -96,7 +97,7 @@ const verifyOtp = async (req, res) => {
       phone_number: record.phone_number
     });
 
-    const profile = await UserProfile.findOne({ uid: record.uid });
+    const profile = await userProfile.findOne({ uid: record.uid });
 
     if (profile) {
       return res.status(200).json({

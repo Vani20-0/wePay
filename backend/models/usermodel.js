@@ -12,6 +12,7 @@ const userschema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
+        index: true,
     },
     phone_verified: {
         type: Boolean,

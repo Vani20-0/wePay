@@ -1,7 +1,8 @@
 const express = require('express');
 const dotenv = require('dotenv');
-const upload = require("../middlewares/upload");
+const upload = require("../config/multerConfig");
 const {createUserProfile} = require('../controllers/userPController');
+const {verifyToken} = require("../middleware/authorization");
 
 dotenv.config({path: './.env'});
 
@@ -9,7 +10,8 @@ const router = express.Router();
 
 router.use(express.json());
 router.post(
-  "/profile",
+  "/",
+  verifyToken,
   upload.single("image"), // frontend field name is given by image
   createUserProfile
 );

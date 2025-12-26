@@ -18,6 +18,13 @@ const login = async (req, res) => {
       });
     }
 
+    if (!record.phone_verified) {
+      return res.status(403).json({
+        success: false,
+        msg: "Phone number not verified",
+     });
+   }
+
     //Fetch user profile
     const profile=await userProfile.findOne({uid:record.uid});
     if(!profile){
