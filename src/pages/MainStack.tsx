@@ -6,13 +6,15 @@ import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
 import Welcome from './Welcome';
 import Profile from './Profile';
+import Home from './Home';
 import { ProfileProvider } from '../services/ProfileContext'; 
 
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
   Welcome: undefined;
-  Profile: undefined
+  Profile: undefined;
+  Home: undefined
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -41,6 +43,11 @@ export default function MainStack() {
           <Stack.Screen
             name="Profile"
             component={Profile}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Home"
+            component={Home}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

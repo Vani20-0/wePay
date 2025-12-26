@@ -152,6 +152,7 @@ export default function Onboard() {
         <TouchableOpacity 
           style={s`${isFormValid() ? 'bg-green-700' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
+          onPress={() => navigation.navigate('Home')}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue
