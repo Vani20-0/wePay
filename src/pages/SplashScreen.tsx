@@ -64,7 +64,7 @@ export default function SplashScreen() {
 
     const timeout = setTimeout(() => {
       navigation.replace('Welcome');
-    }, 4000);
+    }, 3000);
 
     return () => clearTimeout(timeout);
   }, []);

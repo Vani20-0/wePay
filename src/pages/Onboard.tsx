@@ -7,10 +7,9 @@ import { RootStackParamList } from './MainStack';
 
 type OnboardNavProp = NativeStackNavigationProp<
   RootStackParamList,
-  'Welcome'
+  'Onboard'
 >;
 
-const { width } = Dimensions.get('window');
 
 export default function Onboard() {
 
@@ -83,7 +82,7 @@ export default function Onboard() {
 
         {/* Phone Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Phone</Text>
-        <View style={s`flex-row items-center border-2 border-green-600  bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
+        <View style={s`flex-row items-center bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
             placeholder="+977 900000000"
@@ -98,7 +97,7 @@ export default function Onboard() {
         <View style={s`flex-row items-center bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
-            placeholder="****************"
+            placeholder="*******"
             value={password}
             onChangeText={handlePasswordChange}
             secureTextEntry={!showPassword}
@@ -114,7 +113,7 @@ export default function Onboard() {
         <View style={s`flex-row items-center rounded-2xl ${passwordsMatch ? 'bg-gray-100' : 'bg-red-50'} rounded-lg px-3 py-2 mb-1`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
-            placeholder="****************"
+            placeholder="*******"
             value={confirmPassword}
             onChangeText={handleConfirmPasswordChange}
             secureTextEntry={!showConfirmPassword}
@@ -151,7 +150,7 @@ export default function Onboard() {
         {/* Continue Button */}
         <TouchableOpacity 
           style={s`${isFormValid() ? 'bg-green-700' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
-          disabled={!isFormValid()}
+          disabled={!isFormValid()} onPress={() => navigation.navigate('OTP')}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue
