@@ -1,65 +1,82 @@
-const usermodel = require("../models/usermodel");
-const userProfile = require("../models/userProfile");
-const dotenv = require('dotenv');
-const {generateToken} = require('../middleware/authorization');
-const bcrypt = require("bcryptjs");
-dotenv.config({path: "../.env"});
+const UserProfile = require('../models/userProfile');
+const bcrypt = require("bcrypt");
 
-const login = async (req, res) => {
+const createUserProfile = async (req, res) => {
   try {
-    const { phone_number,password } = req.body;
+    const {
+      name,
+      email,
+      dob,
+      address,
+      gender,
+      password,
+      balance
+    } = req.body;
 
-    //Verify user exists
-    const record = await usermodel.findOne({ phone_number });
-    if (!record) {
+    const uid = req.user.uid;
+
+    if (!name || !email || !dob || !address || !gender || !password) {
       return res.status(400).json({
         success: false,
-        msg: 'User not found',
+        message:
+          'Name, email, date of birth, address, gender, and password are required',
       });
     }
 
-    //Fetch user profile
-    const profile=await userProfile.findOne({uid:record.uid});
-    if(!profile){
+    //Image file handling
+    if(!req.file){
       return res.status(400).json({
         success: false,
-        msg: 'User profile not found',
+        message: 'Profile image is required',
       });
     }
 
-    //Verify password
-    const isPasswordValid=await bcrypt.compare(password,profile.password);
-    if(!isPasswordValid){
-      return res.status(400).json({
+    const existingProfile = await UserProfile.findOne({uid});
+    if (existingProfile) {
+      return res.status(409).json({
         success: false,
-        msg: 'Invalid password',
+        message: 'Profile already exists for this user',
       });
     }
 
-    //Generate token
-    const token = generateToken({
-      uid: record.uid,
-      phone_number: record.phone_number
+    //Image URL
+    const imageUrl = `/uploads/${req.file.filename}`;
+
+    //Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const userProfile = new UserProfile({
+      uid,
+      name,
+      email,
+      dob: new Date(dob),
+      address,
+      gender,
+      imageUrl,
+      password: hashedPassword,
+      balance: balance || 0,
     });
-    
-    //Success response
-    return res.status(200).json({
+
+    const savedProfile = await userProfile.save();
+
+    res.status(201).json({
       success: true,
-      msg: 'Login successful',
-      token: token,
-      user:
-       { userId: record.uid,
-         phone_number: record.phone_number,
-         name: profile.name,
-         email: profile.email,
-        },
+      message: 'Profile created successfully',
+      data: {
+        profileId: savedProfile._id,
+        profile: savedProfile,
+      },
     });
+
   } catch (error) {
+    console.error(error);
+
     return res.status(500).json({
       success: false,
-      msg: error.message,
+      message: error.message,
     });
   }
 };
 
-module.exports = { login};
+
+module.exports = {createUserProfile};

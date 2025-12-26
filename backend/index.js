@@ -4,7 +4,8 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 
 const userRoutes = require('./routes/userRoute');
-const loginRoutes = require('./routes/userPRoute');
+const loginRoutes = require('./routes/LoginRoutes');
+const userPRoutes = require('./routes/userPRoute');
 
 dotenv.config({path: '../.env'});
 
@@ -27,8 +28,9 @@ mongoose
   .catch(err => console.error('MongoDB connection error:', err));
 
 app.use('/api', userRoutes);
-app.use('/api/image', imageRoutes);
 app.use('/api/login', loginRoutes);
+app.use('/api/profile', userPRoutes);
+app.use("/uploads", express.static("uploads"));
 
 app.listen(port, '0.0.0.0', () => {
   console.log(
