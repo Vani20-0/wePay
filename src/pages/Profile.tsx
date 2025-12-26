@@ -1,4 +1,3 @@
-// src/pages/Profile.tsx
 import React from 'react';
 import { 
   View, 
@@ -9,8 +8,9 @@ import {
   ActivityIndicator,
   RefreshControl 
 } from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { useProfile } from '../services/ProfileContext';
+import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
 
 export default function ProfilePage() {
@@ -34,7 +34,7 @@ export default function ProfilePage() {
   if (error) {
     return (
       <View style={s`flex-1 bg-gray-50 items-center justify-center px-6`}>
-        <Icon name="error-outline" size={60} color="#ef4444" />
+        <Ionicons name="error-outline" size={60} color="#ef4444" />
         <Text style={s`mt-4 text-lg text-gray-800 font-semibold`}>Something went wrong</Text>
         <Text style={s`mt-2 text-gray-600 text-center`}>{error}</Text>
         <TouchableOpacity 
@@ -64,7 +64,7 @@ export default function ProfilePage() {
         <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
             <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
-              <Icon name="person" color="#60a5fa" size={24} />
+              <Ionicons name="arrow-left" color="#60a5fa" size={24} />
             </View>
             <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
           </View>
@@ -73,7 +73,7 @@ export default function ProfilePage() {
           <View style={s`bg-white rounded-3xl p-6 shadow-lg`}>
             <View style={s`flex-row items-center gap-4 mb-6`}>
               <View style={s`w-16 h-16 bg-blue-500 rounded-full items-center justify-center`}>
-                <Icon name="person" color="white" size={32} />
+                <Ionicons name="person" color="white" size={32} />
               </View>
               <View>
                 <Text style={s`text-lg font-bold text-gray-800`}>
@@ -88,20 +88,20 @@ export default function ProfilePage() {
             {/* Stats */}
             <View style={s`flex-row justify-around gap-4`}>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-gray-800`}>
+                <Text style={s`text-xl font-bold text-gray-800`}>
                   {profile?.stats?.transactions || '0'}
                 </Text>
                 <Text style={s`text-xs text-gray-500`}>transactions</Text>
               </View>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-blue-500`}>
-                  {profile?.stats?.received || '0'}
+                <Text style={s`text-xl font-bold text-blue-500`}>
+                  {formatNumber(profile?.stats?.received) || '0'}
                 </Text>
                 <Text style={s`text-xs text-gray-500`}>received</Text>
               </View>
               <View style={s`items-center`}>
-                <Text style={s`text-2xl font-bold text-red-500`}>
-                  {profile?.stats?.sent || '0'}
+                <Text style={s`text-xl font-bold text-red-500`}>
+                  {formatNumber(profile?.stats?.sent) || '0'}
                 </Text>
                 <Text style={s`text-xs text-gray-500`}>sent</Text>
               </View>
@@ -121,7 +121,7 @@ export default function ProfilePage() {
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Icon name="person-outline" color="#3b82f6" size={24} />
+                    <Ionicons name="person-outline" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Personal information</Text>
@@ -130,7 +130,7 @@ export default function ProfilePage() {
                     </Text>
                   </View>
                 </View>
-                <Icon name="chevron-right" color="#9ca3af" size={20} />
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
 
               <View style={s`h-px bg-gray-100 mx-4`} />
@@ -141,14 +141,14 @@ export default function ProfilePage() {
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Icon name="credit-card" color="#3b82f6" size={24} />
+                    <Ionicons name="credit-card" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Payment method</Text>
                     <Text style={s`text-xs text-gray-500`}>Manage bank accounts</Text>
                   </View>
                 </View>
-                <Icon name="chevron-right" color="#9ca3af" size={20} />
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
 
               <View style={s`h-px bg-gray-100 mx-4`} />
@@ -159,7 +159,7 @@ export default function ProfilePage() {
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Icon name="security" color="#3b82f6" size={24} />
+                    <Ionicons name="security" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Security and Privacy</Text>
@@ -168,7 +168,7 @@ export default function ProfilePage() {
                     </Text>
                   </View>
                 </View>
-                <Icon name="chevron-right" color="#9ca3af" size={20} />
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
             </View>
           </View>
@@ -183,14 +183,14 @@ export default function ProfilePage() {
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Icon name="notifications-none" color="#3b82f6" size={24} />
+                    <Ionicons name="notifications-none" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Notifications</Text>
                     <Text style={s`text-xs text-gray-500`}>Manage alerts and preferences</Text>
                   </View>
                 </View>
-                <Icon name="chevron-right" color="#9ca3af" size={20} />
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
 
               <View style={s`h-px bg-gray-100 mx-4`} />
@@ -201,14 +201,14 @@ export default function ProfilePage() {
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Icon name="settings" color="#3b82f6" size={24} />
+                    <Ionicons name="settings" color="#3b82f6" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>App Settings</Text>
                     <Text style={s`text-xs text-gray-500`}>Preferences and configurations</Text>
                   </View>
                 </View>
-                <Icon name="chevron-right" color="#9ca3af" size={20} />
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
               </TouchableOpacity>
             </View>
           </View>
