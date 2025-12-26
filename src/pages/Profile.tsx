@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
   RefreshControl 
 } from 'react-native';
-import Ionicons from 'react-native-vector-icons/FontAwesome5';
+import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import { useProfile } from '../services/ProfileContext';
 import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
@@ -18,6 +18,16 @@ export default function ProfilePage() {
 
   const onRefresh = () => {
     refreshProfile();
+  };
+
+  const handleKYCPress = () => {
+    if (profile?.kycVerified) {
+      console.log('Navigate to KYC details/status');
+      // Navigate to KYC status page
+    } else {
+      console.log('Navigate to KYC form');
+      // Navigate to KYC verification form
+    }
   };
 
   // Show loading state
@@ -64,7 +74,7 @@ export default function ProfilePage() {
         <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
             <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
-              <Ionicons name="arrow-left" color="#60a5fa" size={24} />
+              <Ionicons name="chevron-back" color="#ff0000" size={20} />
             </View>
             <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
           </View>
@@ -75,13 +85,33 @@ export default function ProfilePage() {
               <View style={s`w-16 h-16 bg-blue-500 rounded-full items-center justify-center`}>
                 <Ionicons name="person" color="white" size={32} />
               </View>
-              <View>
-                <Text style={s`text-lg font-bold text-gray-800`}>
-                  {profile?.name || 'Loading...'}
-                </Text>
+              <View style={s`flex-1`}>
+                <View style={s`flex-row items-center gap-2`}>
+                  <Text style={s`text-lg font-bold text-gray-800`}>
+                    {profile?.name || 'Loading...'}
+                  </Text>
+                  {/* KYC Verification Badge */}
+                  {profile?.kycVerified && (
+                    <View style={s`bg-green-400 rounded-full p-1`}>
+                      <Ionicons name="check" color="white" size={14} />
+                    </View>
+                  )}
+                </View>
                 <Text style={s`text-sm text-gray-500`}>
                   {profile?.email || 'loading...@gmail.com'}
                 </Text>
+                {/* KYC Status Badge */}
+                {!profile?.kycVerified && (
+                  <TouchableOpacity 
+                    style={s`flex-row items-center gap-1 mt-2`}
+                    onPress={handleKYCPress}
+                  >
+                    <Ionicons name="info" color="#f59e0b" size={14} />
+                    <Text style={s`text-xs text-amber-600 font-medium`}>
+                      Verify your identity
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
 
@@ -94,7 +124,7 @@ export default function ProfilePage() {
                 <Text style={s`text-xs text-gray-500`}>transactions</Text>
               </View>
               <View style={s`items-center`}>
-                <Text style={s`text-xl font-bold text-blue-500`}>
+                <Text style={s`text-xl font-bold text-green-600`}>
                   {formatNumber(profile?.stats?.received) || '0'}
                 </Text>
                 <Text style={s`text-xs text-gray-500`}>received</Text>
@@ -108,6 +138,27 @@ export default function ProfilePage() {
             </View>
           </View>
         </View>
+
+        {/* KYC Alert Banner - Shows only if not verified */}
+        {!profile?.kycVerified && (
+          <View style={s`mx-6 mt-4`}>
+            <TouchableOpacity 
+              style={s`bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 flex-row items-center gap-3`}
+              onPress={handleKYCPress}
+            >
+              <View style={s`w-12 h-12 bg-amber-100 rounded-full items-center justify-center`}>
+                <Ionicons name="shield" color="#f59e0b" size={24} />
+              </View>
+              <View style={s`flex-1`}>
+                <Text style={s`font-semibold text-gray-800`}>Complete KYC Verification</Text>
+                <Text style={s`text-xs text-gray-600 mt-1`}>
+                  Unlock all features and increase your limits
+                </Text>
+              </View>
+              <Ionicons name="chevron-right" color="#9ca3af" size={20} />
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Menu Sections */}
         <View style={s`px-6 py-6 gap-6`}>
@@ -125,8 +176,42 @@ export default function ProfilePage() {
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Personal information</Text>
-                    <Text style={s`text-xs text-gray-500`}>
-                      {profile?.accountInfo?.phoneNumber || 'Add phone number'}
+                    <Text style={s`text-xs text-gray-500 mt-1`}>
+                      Name, e-mail, Phone Number
+                    </Text>
+                  </View>
+                </View>
+                <Ionicons name="chevron-right" color="#9ca3af" size={20} />
+              </TouchableOpacity>
+
+              <View style={s`h-px bg-gray-100 mx-4`} />
+
+              {/* KYC Verification Menu Item */}
+              <TouchableOpacity 
+                style={s`flex-row items-center justify-between p-4`}
+                onPress={handleKYCPress}
+              >
+                <View style={s`flex-row items-center gap-4`}>
+                  <View style={s`w-12 h-12 ${profile?.kycVerified ? 'bg-green-100' : 'bg-amber-100'} rounded-full items-center justify-center`}>
+                    <Ionicons 
+                      name={profile?.kycVerified ? "verified-user" : "shield"} 
+                      color={profile?.kycVerified ? "#10b981" : "#f59e0b"} 
+                      size={24} 
+                    />
+                  </View>
+                  <View style={s`flex-1`}>
+                    <View style={s`flex-row items-center gap-2`}>
+                      <Text style={s`font-semibold text-gray-800`}>Identity Verification</Text>
+                      {profile?.kycVerified && (
+                        <View style={s`bg-green-100 px-2 py-0.5 rounded-full`}>
+                          <Text style={s`text-xs text-green-700 font-medium`}>Verified</Text>
+                        </View>
+                      )}
+                    </View>
+                    <Text style={s`text-xs text-gray-500 mt-1`}>
+                      {profile?.kycVerified 
+                        ? 'Your identity is verified' 
+                        : 'Complete KYC to unlock features'}
                     </Text>
                   </View>
                 </View>
@@ -145,7 +230,7 @@ export default function ProfilePage() {
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Payment method</Text>
-                    <Text style={s`text-xs text-gray-500`}>Manage bank accounts</Text>
+                    <Text style={s`text-xs text-gray-500 mt-1`}>Manage cards & bank accounts</Text>
                   </View>
                 </View>
                 <Ionicons name="chevron-right" color="#9ca3af" size={20} />
@@ -163,8 +248,8 @@ export default function ProfilePage() {
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Security and Privacy</Text>
-                    <Text style={s`text-xs text-gray-500`}>
-                      {profile?.accountInfo?.verified ? 'Verified ✓' : 'Not verified'}
+                    <Text style={s`text-xs text-gray-500 mt-1`}>
+                      PIN, Biometrics, Password
                     </Text>
                   </View>
                 </View>

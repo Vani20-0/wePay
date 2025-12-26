@@ -1,5 +1,3 @@
-// src/services/api.ts
-
 // Mock data for development
 const mockUserData = {
   name: "Priyanka Ghimire",
@@ -12,7 +10,8 @@ const mockUserData = {
   accountInfo: {
     phoneNumber: "+1 234-567-8900",
     verified: true
-  }
+  },
+  kycVerified: false
 };
 
 // Simulate API delay
@@ -61,6 +60,7 @@ export interface UserProfile {
     phoneNumber: string;
     verified: boolean;
   };
+  kycVerified: boolean
 }
 
 export interface ApiResponse<T> {
