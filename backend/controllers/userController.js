@@ -101,8 +101,8 @@ const verifyOtp = async (req, res) => {
     if (profile) {
       return res.status(200).json({
         success: true,
-        msg: 'OTP verified, profile exists. Redirect to home.',
-        redirect: 'home',
+        msg: 'OTP verified, profile exists. Redirect to login.',
+        redirect: 'login',
         token: token,
         user: { userId: record.uid, phone_number: record.phone_number }
       });
