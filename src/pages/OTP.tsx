@@ -29,9 +29,7 @@ export default function OTP({route}: any) {
       Alert.alert('Invalid OTP', 'Please enter the complete 4-digit OTP');
       return;
     }
-
-    Alert.alert('OTP Entered', `You entered: ${enteredOtp}`);
-    // navigation.navigate('NextScreen'); // later
+    navigation.navigate('PersonalDetails'); // later
   };
 
   const handleResend = () => {
@@ -67,19 +65,20 @@ export default function OTP({route}: any) {
 
   return (
     <SafeAreaView style={s`flex-1 bg-white`}>
-      <View style={s`flex-1 px-8 items-center`}>
-        <View style={s`items-center mt-12`}>
-          <View
-            style={[
-              s`items-center justify-center mb-3`,
-              {width: 160, height: 120},
-            ]}>
-            <Image
-              source={require('../assets/wepay.png')}
-              style={{width: '100%', height: '100%'}}
-              resizeMode="contain"
-            />
-          </View>
+      <View style={s` px-4 pt-5 `}>
+        <View style={s`flex-row items-center justify-between mb-6`}>
+          <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
+            <Text style={s`text-3xl text-gray-700`}>‹</Text>
+          </TouchableOpacity>
+          
+           <View style={s`items-center`}>
+          <Image
+            source={require('../assets/wepay.png')}
+            style={{ width: 150, height: 135, resizeMode: 'contain' }}
+          />
+        </View>
+          
+          <View style={s`w-8`} />
         </View>
 
         <Text style={s`text-3xl font-bold text-black text-center mb-6`}>
@@ -117,7 +116,7 @@ export default function OTP({route}: any) {
         <Text
           style={[
             s`text-l text-center mb-4 font-bold`,
-            {color: '#FF5069', textDecorationLine: 'underline'},
+            {color: '#2F4468', textDecorationLine: 'underline'},
           ]}
           onPress={handleResend}>
           Resend Code

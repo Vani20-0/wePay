@@ -30,7 +30,7 @@ export default function Welcome() {
         <View style={s`items-center mt-8`}>
           <Image
             source={require('../assets/wepay.png')}
-            style={{ width: 110, height: 110, resizeMode: 'contain' }}
+            style={{ width: 150, height: 135, resizeMode: 'contain' }}
           />
         </View>
 
@@ -38,7 +38,7 @@ export default function Welcome() {
         <View style={s`flex-1 items-center justify-center px-6 my-8`}>
           <Image
             source={require('../assets/welcome.png')}
-            style={{ width: 900, height: 240, resizeMode: 'contain' }}
+            style={{ width: 1000, height: 400, resizeMode: 'contain' }}
           />
         </View>
 

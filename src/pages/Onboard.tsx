@@ -42,7 +42,7 @@ export default function Onboard() {
 
   return (
     <ScrollView style={s`flex-1 bg-white`}>
-      <View style={s`px-4 pt-10`}>
+      <View style={s`px-4 pt-5`}>
         {/* Header with Back Button and Logo */}
         <View style={s`flex-row items-center justify-between mb-6`}>
           <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
@@ -52,7 +52,7 @@ export default function Onboard() {
            <View style={s`items-center`}>
           <Image
             source={require('../assets/wepay.png')}
-            style={{ width: 110, height: 110, resizeMode: 'contain' }}
+            style={{ width: 150, height: 135, resizeMode: 'contain' }}
           />
         </View>
           
@@ -136,7 +136,7 @@ export default function Onboard() {
           style={s`flex-row items-start mb-6 mt-4`}
           onPress={() => setAgreedToTerms(!agreedToTerms)}
         >
-          <View style={s`w-5 h-5 border-2 ${agreedToTerms ? 'bg-green-600 border-green-600' : 'border-gray-300'} rounded mr-2.5 items-center justify-center mt-0.5`}>
+          <View style={s`w-5 h-5 border-2 ${agreedToTerms ? 'bg-[#5DB9A0] border-[#5DB9A0]' : 'border-gray-300'} rounded mr-2.5 items-center justify-center mt-0.5`}>
             {agreedToTerms && <Text style={s`text-white text-xs font-bold`}>✓</Text>}
           </View>
           <Text style={s`flex-1 text-gray-600 text-md`}>
@@ -149,7 +149,7 @@ export default function Onboard() {
 
         {/* Continue Button */}
         <TouchableOpacity 
-          style={s`${isFormValid() ? 'bg-green-700' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
+          style={s`${isFormValid() ? 'bg-[#5DB9A0]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()} onPress={() => navigation.navigate('OTP')}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
