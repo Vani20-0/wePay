@@ -37,8 +37,8 @@ export default function Welcome() {
         {/* Illustration Section */}
         <View style={s`flex-1 items-center justify-center px-6 my-8`}>
           <Image
-            // source={require('../assets/onboard-illustration.png')}
-            style={{ width: '100%', height: 240, resizeMode: 'contain' }}
+            source={require('../assets/welcome.png')}
+            style={{ width: 900, height: 240, resizeMode: 'contain' }}
           />
         </View>
 

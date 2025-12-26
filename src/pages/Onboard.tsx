@@ -70,10 +70,10 @@ export default function Onboard() {
 
         {/* Email Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Email</Text>
-        <View style={s`flex-row items-center border-2 border-green-600 rounded-lg px-3 py-2 mb-4`}>
+        <View style={s`flex-row items-center bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
-            placeholder="alexwilson21@example.com"
+            placeholder="name@example.com"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -83,10 +83,10 @@ export default function Onboard() {
 
         {/* Phone Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Phone</Text>
-        <View style={s`flex-row items-center border-2 border-green-600 rounded-lg px-3 py-2 mb-4`}>
+        <View style={s`flex-row items-center border-2 border-green-600  bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
-            placeholder="+8801839-713197"
+            placeholder="+977 900000000"
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
@@ -95,7 +95,7 @@ export default function Onboard() {
 
         {/* Password Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Password</Text>
-        <View style={s`flex-row items-center border-2 border-green-600 rounded-lg px-3 py-2 mb-1`}>
+        <View style={s`flex-row items-center bg-gray-100 rounded-2xl px-3 py-2 mb-4`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
             placeholder="****************"
@@ -107,11 +107,11 @@ export default function Onboard() {
             <Text style={s`text-green-600 text-lg`}>{showPassword ? '👁' : '👁‍🗨'}</Text>
           </TouchableOpacity>
         </View>
-        <Text style={s`text-green-600 text-xs mb-4`}>Looks Nice</Text>
+    
 
         {/* Confirm Password Input */}
         <Text style={s`text-sm text-gray-900 font-semibold mb-1.5`}>Confirm Password</Text>
-        <View style={s`flex-row items-center border-2 ${passwordsMatch ? 'border-green-600' : 'border-red-500'} rounded-lg px-3 py-2 mb-1`}>
+        <View style={s`flex-row items-center rounded-2xl ${passwordsMatch ? 'bg-gray-100' : 'bg-red-50'} rounded-lg px-3 py-2 mb-1`}>
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
             placeholder="****************"
