@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import s from 'twrnc';
-import { Navbar } from '../components/navbar'; // Import your navbar component
+import { WithNavbar } from '../components/WithNavbar';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack'; // Adjust path as needed
@@ -42,7 +42,7 @@ export default function HomePage() {
         // Navigate to cards screen if you have one
         // navigation.navigate('Cards');
         break;
-      case 'settings':
+      case 'Profile':
         navigation.navigate('Profile');
         break;
     }
@@ -96,13 +96,10 @@ export default function HomePage() {
   };
 
   return (
-    <SafeAreaView style={s`flex-1 bg-gray-50`}>
-      <StatusBar backgroundColor="#3b82f6" barStyle="light-content" />
-      
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s`pb-24`} // Add padding for navbar
-      >
+    <WithNavbar 
+  activePage={activePage}
+  onNavigate={handleNavigate}
+>
         {/* Blue Header Section */}
         <View style={s`bg-blue-600 px-6 pt-2 pb-8`}>
           {/* Top Bar */}
@@ -248,13 +245,6 @@ export default function HomePage() {
             </View>
           </View>
         </View>
-      </ScrollView>
-      
-      {/* Floating Navigation Bar - Using your navbar component */}
-      <Navbar 
-        activePage={activePage} 
-        onNavigate={handleNavigate} 
-      />
-    </SafeAreaView>
+      </WithNavbar>
   );
 }

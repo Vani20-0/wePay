@@ -7,7 +7,7 @@ const navItems = [
   { icon: 'home-outline', activeIcon: 'home', label: 'Home', id: 'home' },
   { icon: 'chart-bar', label: 'Stats', id: 'stats' },
   { icon: 'wallet-outline', activeIcon: 'wallet', label: 'Cards', id: 'cards' },
-  { icon: 'cog-outline', activeIcon: 'cog', label: 'Settings', id: 'settings' },
+  { icon: 'cog-outline', activeIcon: 'cog', label: 'Profile', id: 'Profile' },
 ];
 
 interface NavbarProps {

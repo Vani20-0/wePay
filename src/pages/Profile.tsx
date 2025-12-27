@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   View, 
   Text, 
@@ -6,25 +6,50 @@ import {
   TouchableOpacity, 
   StatusBar,
   ActivityIndicator,
-  RefreshControl 
+  RefreshControl,
+  SafeAreaView 
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import { useProfile } from '../services/ProfileContext';
 import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
+import { Navbar } from '../components/navbar';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
-type NavProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'Profile'
->;
-export default function ProfilePage() {
-  const navigation = useNavigation<NavProp>();
-  const { profile, loading, error, refreshProfile } = useProfile();
 
+type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Profile'>;
+
+export default function ProfilePage() {
+  const navigation = useNavigation<ProfileScreenNavigationProp>();
+  const { profile, loading, error, refreshProfile } = useProfile();
+  const [activePage, setActivePage] = useState('Profile');
   const onRefresh = () => {
     refreshProfile();
+  };
+
+  // Navigation handler for navbar
+  const handleNavigate = (pageId: string) => {
+    setActivePage(pageId);
+    
+    // Navigate to different screens based on navbar item
+    switch (pageId) {
+      case 'home':
+        navigation.navigate('Home');
+        break;
+      case 'stats':
+        // If you have a Stats screen, navigate to it
+        // navigation.navigate('Stats');
+        // If not, stay on profile
+        break;
+      case 'cards':
+        // If you have a Cards screen, navigate to it
+        // navigation.navigate('Cards');
+        // If not, stay on profile
+        break;
+      case 'Profile':
+        break;
+    }
   };
 
   const handleKYCPress = () => {
@@ -40,34 +65,40 @@ export default function ProfilePage() {
   // Show loading state
   if (loading && !profile) {
     return (
-      <View style={s`flex-1 bg-gray-50 items-center justify-center`}>
-        <ActivityIndicator size="large" color="#3b82f6" />
-        <Text style={s`mt-4 text-gray-600`}>Loading profile...</Text>
-      </View>
+      <SafeAreaView style={s`flex-1 bg-gray-50`}>
+        <View style={s`flex-1 items-center justify-center`}>
+          <ActivityIndicator size="large" color="#3b82f6" />
+          <Text style={s`mt-4 text-gray-600`}>Loading profile...</Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
   // Show error state
   if (error) {
     return (
-      <View style={s`flex-1 bg-gray-50 items-center justify-center px-6`}>
-        <Ionicons name="error-outline" size={60} color="#ef4444" />
-        <Text style={s`mt-4 text-lg text-gray-800 font-semibold`}>Something went wrong</Text>
-        <Text style={s`mt-2 text-gray-600 text-center`}>{error}</Text>
-        <TouchableOpacity 
-          onPress={refreshProfile}
-          style={s`mt-6 bg-blue-500 px-6 py-3 rounded-full`}
-        >
-          <Text style={s`text-white font-semibold`}>Try Again</Text>
-        </TouchableOpacity>
-      </View>
+      <SafeAreaView style={s`flex-1 bg-gray-50`}>
+        <View style={s`flex-1 items-center justify-center px-6`}>
+          <Ionicons name="error-outline" size={60} color="#ef4444" />
+          <Text style={s`mt-4 text-lg text-gray-800 font-semibold`}>Something went wrong</Text>
+          <Text style={s`mt-2 text-gray-600 text-center`}>{error}</Text>
+          <TouchableOpacity 
+            onPress={refreshProfile}
+            style={s`mt-6 bg-blue-500 px-6 py-3 rounded-full`}
+          >
+            <Text style={s`text-white font-semibold`}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={s`flex-1 bg-gray-50`}>
+    <SafeAreaView style={s`flex-1 bg-gray-50`}>
       <StatusBar backgroundColor="#dbeafe" barStyle="dark-content" />
       <ScrollView 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={s`pb-24`} // Add padding for navbar
         refreshControl={
           <RefreshControl
             refreshing={loading && !!profile}
@@ -77,11 +108,13 @@ export default function ProfilePage() {
           />
         }
       >
-        {/* Header */}
+        {/* Header with back button */}
         <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
-            <TouchableOpacity style={s`w-10 h-10 bg-white rounded-full items-center justify-center`} onPress={() => navigation.goBack()}>
-              <Ionicons name="chevron-left" color="#1c7cf9ff" size={20} />
+            <TouchableOpacity onPress={() => navigation.goBack()}>
+              <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
+                <Ionicons name="chevron-left" color="#1c7cf9ff" size={20} />
+              </View>
             </TouchableOpacity>
             <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
           </View>
@@ -206,7 +239,7 @@ export default function ProfilePage() {
                       size={24} 
                     />
                   </View>
-                  <View >
+                  <View>
                     <View style={s`flex-row items-center gap-2`}>
                       <Text style={s`font-semibold text-gray-800`}>Identity Verification</Text>
                       {profile?.kycVerified && (
@@ -323,6 +356,12 @@ export default function ProfilePage() {
           </View>
         </View>
       </ScrollView>
-    </View>
+      
+      {/* Floating Navigation Bar */}
+      <Navbar 
+        activePage={activePage} 
+        onNavigate={handleNavigate} 
+      />
+    </SafeAreaView>
   );
 }
