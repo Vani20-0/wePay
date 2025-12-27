@@ -30,7 +30,7 @@ export default function OTP({route}: any) {
       Alert.alert('Invalid OTP', 'Please enter the complete 4-digit OTP');
       return;
     }
-    navigation.navigate('PersonalDetails'); 
+    navigation.navigate('Complete1'); 
   };
 
   const handleResend = () => {

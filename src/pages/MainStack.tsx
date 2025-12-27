@@ -7,8 +7,13 @@ import Onboard from './Onboard';
 import Welcome from './Welcome';
 import Profile from './Profile';
 import Home from './Home';
+import Complete1 from './Complete1';
+import Complete2 from './Complete2';
+import Complete3 from './Complete3';
+import KYC from './KYC';
 import PersonalDetails from './PersonalDetails';
 import OTP from './OTP';
+import Login from './Login';
 import { ProfileProvider } from '../services/ProfileContext'; 
 
 export type RootStackParamList = {
@@ -19,6 +24,11 @@ export type RootStackParamList = {
   PersonalDetails: undefined;
   Profile: undefined;
   Home: undefined
+  Complete1:undefined;
+  Complete2:undefined;
+  Complete3:undefined;
+  KYC:undefined;
+  Login:undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -62,6 +72,31 @@ export default function MainStack() {
           <Stack.Screen
             name="PersonalDetails"
             component={PersonalDetails}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Complete1"
+            component={Complete1}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Complete2"
+            component={Complete2}
+            options={{headerShown: false}}
+          />
+           <Stack.Screen
+            name="Complete3"
+            component={Complete3}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="KYC"
+            component={KYC}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Login"
+            component={Login}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

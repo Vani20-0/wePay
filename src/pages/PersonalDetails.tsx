@@ -1,33 +1,161 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
-  Image,
+  TextInput,
   TouchableOpacity,
   SafeAreaView,
-  ScrollView,
+  Image,
+  Alert,
 } from 'react-native';
+import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import StatusBar from '../components/statusbar';
-import s from 'twrnc';
 
-type WelcomeNavProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'PersonalDetails'
->;
+type NavProp = NativeStackNavigationProp<RootStackParamList, 'PersonalDetails'>;
 
-export default function Welcome() {
-  const navigation = useNavigation<WelcomeNavProp>();
+export default function PersonalDetails() {
+  const navigation = useNavigation<NavProp>();
+
+  const [step, setStep] = useState(1);
+  const totalSteps = 3;
+
+  const [name, setName] = useState('');
+  const [gender, setGender] = useState('');
+  const [dob, setDob] = useState('');
+
+  const handleContinue = () => {
+    if (step === 1 && !name.trim()) {
+      Alert.alert('Required', 'Please enter your full name');
+      return;
+    }
+    if (step === 2 && !gender) {
+      Alert.alert('Required', 'Please select your gender');
+      return;
+    }
+    if (step === 3 && !dob) {
+      Alert.alert('Required', 'Please enter your date of birth');
+      return;
+    }
+
+    if (step < totalSteps) {
+      setStep(step + 1);
+    } else {
+      navigation.navigate('Complete2');
+    }
+  };
+
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return (
+          <>
+            <StatusBar
+              currentBar={2}
+              totalBars={3}
+              currentStep={1}
+              totalSteps={3}
+            />
+            <Text style={s`text-3xl font-bold text-black text-center mb-4`}>
+              Enter your name
+            </Text>
+
+            <Text style={s`text-sm text-black font-semibold text-left mx-3 mb-1`}>
+              Name
+            </Text>
+            <View style={s`mb-10`}>
+              <TextInput
+                placeholder="Full Name"
+                value={name}
+                onChangeText={setName}
+                style={s`w-full h-14 px-4 rounded-xl bg-gray-100 text-black`}
+              />
+            </View>
+          </>
+        );
+
+      case 2:
+        return (
+          <>
+            <StatusBar
+              currentBar={2}
+              totalBars={3}
+              currentStep={2}
+              totalSteps={3}
+            />
+            <Text style={s`text-3xl font-bold text-black text-center mb-4`}>
+              Gender
+            </Text>
+
+            <Text style={s`text-sm text-black text-center mb-6`}>
+              Select the gender that describes you the best
+            </Text>
+
+            <View style={s`flex-row justify-between mb-10`}>
+              {['Male', 'Female', 'Other'].map(item => (
+                <TouchableOpacity
+                  key={item}
+                  style={[
+                    s`flex-1 h-14 mx-1 rounded-xl items-center justify-center`,
+                    gender === item ? s`bg-[#5DB9A0]` : s`bg-gray-100`,
+                  ]}
+                  onPress={() => setGender(item)}
+                >
+                  <Text
+                    style={s.style(
+                      'font-semibold',
+                      gender === item ? 'text-white' : 'text-black',
+                    )}
+                  >
+                    {item}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        );
+
+      case 3:
+        return (
+          <>
+            <StatusBar
+              currentBar={2}
+              totalBars={3}
+              currentStep={3}
+              totalSteps={3}
+            />
+            <Text style={s`text-3xl font-bold text-black text-center mb-4`}>
+              Enter your DOB
+            </Text>
+
+            <Text style={s`text-sm text-black text-left mx-3 mb-1`}>
+              Date of Birth
+            </Text>
+
+            <View style={s`mb-10`}>
+              <TextInput
+                placeholder="Date of Birth (DD/MM/YYYY)"
+                value={dob}
+                onChangeText={setDob}
+                keyboardType="number-pad"
+                style={s`w-full h-14 px-4 rounded-xl bg-gray-100 text-black`}
+              />
+            </View>
+          </>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   return (
     <SafeAreaView style={s`flex-1 bg-white`}>
-      <ScrollView
-        contentContainerStyle={s`flex-grow`}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Logo Section */}
-        <View style={s`flex-row items-center justify-between `}>
+      <View style={s`px-4 pt-5`}>
+        {/* Header */}
+        <View style={s`flex-row items-center justify-between mb-6`}>
           <TouchableOpacity
             style={s`w-8 h-12 items-center justify-center`}
             onPress={() => navigation.goBack()}
@@ -35,46 +163,28 @@ export default function Welcome() {
             <Text style={s`text-3xl text-gray-700`}>‹</Text>
           </TouchableOpacity>
 
-          <View style={s`items-center`}>
-            <Image
-              source={require('../assets/wepay.png')}
-              style={{ width: 150, height: 135, resizeMode: 'contain' }}
-            />
-          </View>
+          <Image
+            source={require('../assets/wepay.png')}
+            style={{ width: 150, height: 135, resizeMode: 'contain' }}
+          />
+
           <View style={s`w-8`} />
         </View>
 
-        {/* Illustration Section */}
-        <View style={s`flex-1 items-center justify-center px-6 my-8`}>
-          <Image
-            source={require('../assets/pd.png')}
-            style={{ width: 800, height: 350, resizeMode: 'contain' }}
-          />
-        </View>
+        {/* Step Content */}
+        {renderStep()}
 
-        <View style={s`items-center px-6`}>
-          <Text style={s`text-2xl font-bold text-gray-900 mb-2`}>
-            Verification Complete
-          </Text>
-          <Text style={s`text-base text-gray-500 text-center`}>
-            Your credentials has been successfully verified. Please proceed to
-            complete your personal details.
-          </Text>
-        </View>
-
-        {/* Bottom CTA Section */}
-        <View style={s`px-6 pb-25 mt-20`}>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            style={s`bg-[#17B897] rounded-xl py-4`}
-            onPress={() => navigation.navigate('Onboard')}
-          >
-            <Text style={s`text-white text-center text-lg font-semibold`}>
-              Continue
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+        {/* CTA */}
+        <TouchableOpacity
+          style={[
+            s`w-full h-14 rounded-full items-center justify-center`,
+            { backgroundColor: '#5DB9A0' },
+          ]}
+          onPress={handleContinue}
+        >
+          <Text style={s`text-white font-bold text-lg`}>Continue</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
