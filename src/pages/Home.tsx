@@ -70,11 +70,6 @@ export default function HomePage() {
       <StatusBar backgroundColor="#3b82f6" barStyle="light-content" />
       
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Header with Gradient */}
-        {/* <LinearGradient
-          colors={['#3b82f6', '#2563eb', '#1d4ed8']}
-          style={s`px-6 pt-12 pb-8 rounded-b-3xl`}
-        > */}
           {/* Top Bar */}
           <View style={s`flex-row items-center justify-between mb-6`}>
             <View>
@@ -156,7 +151,6 @@ export default function HomePage() {
               ))}
             </View>
           </View>
-        {/* </LinearGradient> */}
 
         {/* Transactions Section */}
         <View style={s`px-6 py-6`}>

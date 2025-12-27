@@ -60,7 +60,7 @@ export default function Welcome() {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
+          <TouchableOpacity onPress={() => navigation.navigate('Home')}>
             <Text style={s`text-center text-gray-600 mt-6`}>
               Deal with this for today
             </Text>
