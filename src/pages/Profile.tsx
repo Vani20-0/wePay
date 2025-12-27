@@ -74,7 +74,7 @@ export default function ProfilePage() {
         <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
             <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
-              <Ionicons name="chevron-back" color="#ff0000" size={20} />
+              <Ionicons name="chevron-left" color="#1c7cf9ff" size={20} />
             </View>
             <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
           </View>
@@ -199,7 +199,7 @@ export default function ProfilePage() {
                       size={24} 
                     />
                   </View>
-                  <View style={s`flex-1`}>
+                  <View >
                     <View style={s`flex-row items-center gap-2`}>
                       <Text style={s`font-semibold text-gray-800`}>Identity Verification</Text>
                       {profile?.kycVerified && (

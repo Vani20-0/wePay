@@ -13,6 +13,8 @@ export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
   Welcome: undefined;
+  OTP: undefined;
+  PersonalDetails: undefined;
   Profile: undefined;
   Home: undefined
 };
