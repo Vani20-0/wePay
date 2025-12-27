@@ -54,7 +54,7 @@ export default function Welcome() {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Onboard')}>
+          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
             <Text style={s`text-center text-gray-600 mt-6`}>
               I already have an account
             </Text>
