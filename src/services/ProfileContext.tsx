@@ -1,4 +1,3 @@
-// src/services/ProfileContext.tsx
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { apiService, UserProfile, ApiResponse } from './api';
 
@@ -66,7 +65,9 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({ children }) =>
       fetchProfile,
       updateProfile,
       refreshProfile: fetchProfile
-    }}>{children}</ProfileContext.Provider>
+    }}>
+      {children}
+    </ProfileContext.Provider>
   );
 };
 

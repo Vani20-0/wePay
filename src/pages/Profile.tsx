@@ -23,7 +23,7 @@ type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList,
 export default function ProfilePage() {
   const navigation = useNavigation<ProfileScreenNavigationProp>();
   const { profile, loading, error, refreshProfile } = useProfile();
-  const [activePage, setActivePage] = useState('Profile');
+  const [activePage, setActivePage] = useState('settings');
   const onRefresh = () => {
     refreshProfile();
   };
@@ -32,7 +32,6 @@ export default function ProfilePage() {
   const handleNavigate = (pageId: string) => {
     setActivePage(pageId);
     
-    // Navigate to different screens based on navbar item
     switch (pageId) {
       case 'home':
         navigation.navigate('Home');
@@ -47,7 +46,7 @@ export default function ProfilePage() {
         // navigation.navigate('Cards');
         // If not, stay on profile
         break;
-      case 'Profile':
+      case 'settings':
         break;
     }
   };

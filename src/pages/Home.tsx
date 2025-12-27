@@ -42,7 +42,7 @@ export default function HomePage() {
         // Navigate to cards screen if you have one
         // navigation.navigate('Cards');
         break;
-      case 'Profile':
+      case 'settings':
         navigation.navigate('Profile');
         break;
     }
