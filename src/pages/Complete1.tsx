@@ -12,13 +12,13 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import s from 'twrnc';
 
-type WelcomeNavProp = NativeStackNavigationProp<
+type NavProp = NativeStackNavigationProp<
   RootStackParamList,
   'Complete1'
 >;
 
 export default function Welcome() {
-  const navigation = useNavigation<WelcomeNavProp>();
+  const navigation = useNavigation<NavProp>();
   return (
     <SafeAreaView style={s`flex-1 bg-white`}>
       <ScrollView

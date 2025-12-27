@@ -12,8 +12,15 @@ import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import { useProfile } from '../services/ProfileContext';
 import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
-
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from './MainStack';
+type NavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Profile'
+>;
 export default function ProfilePage() {
+  const navigation = useNavigation<NavProp>();
   const { profile, loading, error, refreshProfile } = useProfile();
 
   const onRefresh = () => {
@@ -73,9 +80,9 @@ export default function ProfilePage() {
         {/* Header */}
         <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
-            <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
+            <TouchableOpacity style={s`w-10 h-10 bg-white rounded-full items-center justify-center`} onPress={() => navigation.goBack()}>
               <Ionicons name="chevron-left" color="#1c7cf9ff" size={20} />
-            </View>
+            </TouchableOpacity>
             <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
           </View>
 

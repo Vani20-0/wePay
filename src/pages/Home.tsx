@@ -10,10 +10,18 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import s from 'twrnc';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from './MainStack';
 
+type NavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Home'
+>;
 const { width } = Dimensions.get('window');
 
 export default function HomePage() {
+   const navigation = useNavigation<NavProp>();
   const [balance] = useState(9000);
   const [rewardPoints] = useState(24);
   const [userName] = useState('Shubham Yadav');
@@ -235,7 +243,7 @@ export default function HomePage() {
             <Text style={s`text-xs text-gray-500 mt-1`}>History</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={s`items-center py-2`} >
+          <TouchableOpacity style={s`items-center py-2`} onPress={() => navigation.navigate('Profile')}>
             <Ionicons name="person-outline" size={26} color="#9ca3af" />
             <Text style={s`text-xs text-gray-500 mt-1`}>Profile</Text>
           </TouchableOpacity>
