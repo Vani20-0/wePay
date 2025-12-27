@@ -151,9 +151,9 @@ export default function Onboard() {
 
         {/* Continue Button */}
         <TouchableOpacity 
-          style={s`${isFormValid() ? 'bg-green-700' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
+          style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
-          onPress={() => navigation.navigate('Home')}
+          onPress={() => navigation.navigate('PersonalDetails')}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue

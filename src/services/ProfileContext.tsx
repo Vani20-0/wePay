@@ -66,9 +66,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({ children }) =>
       fetchProfile,
       updateProfile,
       refreshProfile: fetchProfile
-    }}>
-      {children}
-    </ProfileContext.Provider>
+    }}>{children}</ProfileContext.Provider>
   );
 };
 
