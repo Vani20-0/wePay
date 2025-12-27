@@ -5,26 +5,48 @@ import {
   ScrollView, 
   TouchableOpacity, 
   StatusBar,
-  Image,
+  SafeAreaView,
   Dimensions
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import s from 'twrnc';
+import { Navbar } from '../components/navbar'; // Import your navbar component
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from './MainStack';
+import { RootStackParamList } from './MainStack'; // Adjust path as needed
 
-type NavProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'Home'
->;
+type HomeScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
+
 const { width } = Dimensions.get('window');
 
 export default function HomePage() {
-   const navigation = useNavigation<NavProp>();
+  const navigation = useNavigation<HomeScreenNavigationProp>();
+  const [activePage, setActivePage] = useState('home');
   const [balance] = useState(9000);
   const [rewardPoints] = useState(24);
   const [userName] = useState('Shubham Yadav');
+
+  const handleNavigate = (pageId: string) => {
+    setActivePage(pageId);
+    
+    // Navigate to different screens based on navbar item
+    switch (pageId) {
+      case 'home':
+        // Already on home
+        break;
+      case 'stats':
+        // Navigate to stats screen if you have one, or stay on home
+        // navigation.navigate('Stats');
+        break;
+      case 'cards':
+        // Navigate to cards screen if you have one
+        // navigation.navigate('Cards');
+        break;
+      case 'settings':
+        navigation.navigate('Profile');
+        break;
+    }
+  };
 
   const transactions = [
     {
@@ -74,10 +96,15 @@ export default function HomePage() {
   };
 
   return (
-    <View style={s`flex-1 bg-gray-50`}>
+    <SafeAreaView style={s`flex-1 bg-gray-50`}>
       <StatusBar backgroundColor="#3b82f6" barStyle="light-content" />
       
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={s`pb-24`} // Add padding for navbar
+      >
+        {/* Blue Header Section */}
+        <View style={s`bg-blue-600 px-6 pt-2 pb-8`}>
           {/* Top Bar */}
           <View style={s`flex-row items-center justify-between mb-6`}>
             <View>
@@ -91,22 +118,25 @@ export default function HomePage() {
                   <Text style={s`text-white text-xs font-bold`}>3</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
                 <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
                   <Ionicons name="person" size={24} color="#3b82f6" />
                 </View>
               </TouchableOpacity>
             </View>
           </View>
+        </View>
 
+        {/* Content Container */}
+        <View style={s`px-6 -mt-8`}>
           {/* Balance Card */}
-          <View style={s`bg-white rounded-3xl p-6 shadow-lg`}>
+          <View style={s`bg-white rounded-3xl p-6 shadow-lg mb-6`}>
             {/* QR Code Section */}
             <View style={s`flex-row items-center mb-6`}>
               <View style={s`flex-1 flex-row items-center`}>
                 <View style={s`w-20 h-20 bg-gray-100 rounded-xl items-center justify-center mr-4`}>
-                  <View style={s`w-16 h-16 bg-black`}>
-                    {/* QR Code placeholder - you can use react-native-qrcode-svg */}
+                  <View style={s`w-16 h-16 bg-black rounded`}>
+                    {/* QR Code placeholder */}
                     <View style={s`flex-1 items-center justify-center`}>
                       <Text style={s`text-white text-xs`}>QR</Text>
                     </View>
@@ -160,56 +190,57 @@ export default function HomePage() {
             </View>
           </View>
 
-        {/* Transactions Section */}
-        <View style={s`px-6 py-6`}>
-          <View style={s`flex-row items-center justify-between mb-4`}>
-            <Text style={s`text-xl font-bold text-gray-900`}>Transactions</Text>
-            <TouchableOpacity onPress={() => console.log('View All')}>
-              <Text style={s`text-blue-600 font-semibold`}>View All</Text>
-            </TouchableOpacity>
-          </View>
+          {/* Transactions Section */}
+          <View style={s`mb-6`}>
+            <View style={s`flex-row items-center justify-between mb-4`}>
+              <Text style={s`text-xl font-bold text-gray-900`}>Transactions</Text>
+              <TouchableOpacity onPress={() => console.log('View All')}>
+                <Text style={s`text-blue-600 font-semibold`}>View All</Text>
+              </TouchableOpacity>
+            </View>
 
-          <View style={s`bg-white rounded-3xl shadow-sm overflow-hidden`}>
-            {transactions.map((transaction, index) => (
-              <View key={transaction.id}>
-                <TouchableOpacity 
-                  style={s`flex-row items-center justify-between p-4`}
-                  onPress={() => console.log('Transaction:', transaction.id)}
-                >
-                  <View style={s`flex-row items-center gap-4 flex-1`}>
-                    <View style={[s`w-12 h-12 rounded-full items-center justify-center`, { backgroundColor: transaction.bgColor }]}>
-                      <Ionicons name={transaction.icon} size={24} color={transaction.color} />
+            <View style={s`bg-white rounded-3xl shadow-sm overflow-hidden`}>
+              {transactions.map((transaction, index) => (
+                <View key={transaction.id}>
+                  <TouchableOpacity 
+                    style={s`flex-row items-center justify-between p-4`}
+                    onPress={() => console.log('Transaction:', transaction.id)}
+                  >
+                    <View style={s`flex-row items-center gap-4 flex-1`}>
+                      <View style={[s`w-12 h-12 rounded-full items-center justify-center`, { backgroundColor: transaction.bgColor }]}>
+                        <Ionicons name={transaction.icon} size={24} color={transaction.color} />
+                      </View>
+                      <View style={s`flex-1`}>
+                        <Text style={s`font-semibold text-gray-900 text-base`}>
+                          {transaction.type}
+                        </Text>
+                        <Text style={s`text-xs text-gray-500 mt-1`}>
+                          {transaction.date}
+                        </Text>
+                      </View>
                     </View>
-                    <View style={s`flex-1`}>
-                      <Text style={s`font-semibold text-gray-900 text-base`}>
-                        {transaction.type}
-                      </Text>
-                      <Text style={s`text-xs text-gray-500 mt-1`}>
-                        {transaction.date}
-                      </Text>
-                    </View>
-                  </View>
-                  <Text style={s`font-bold text-base ${transaction.isCredit ? 'text-green-600' : 'text-red-500'}`}>
-                    {transaction.isCredit ? '+' : '-'}₹{transaction.amount.toLocaleString()}
-                  </Text>
-                </TouchableOpacity>
-                {index < transactions.length - 1 && (
-                  <View style={s`h-px bg-gray-100 mx-4`} />
-                )}
-              </View>
-            ))}
+                    <Text style={s`font-bold text-base ${transaction.isCredit ? 'text-green-600' : 'text-red-500'}`}>
+                      {transaction.isCredit ? '+' : '-'}₹{transaction.amount.toLocaleString()}
+                    </Text>
+                  </TouchableOpacity>
+                  {index < transactions.length - 1 && (
+                    <View style={s`h-px bg-gray-100 mx-4`} />
+                  )}
+                </View>
+              ))}
+            </View>
           </View>
 
           {/* Additional Features Section */}
-          <View style={s`mt-6`}>
+          <View style={s`mb-8`}>
             <Text style={s`text-lg font-bold text-gray-900 mb-4`}>Services</Text>
             <View style={s`flex-row gap-3`}>
-              <TouchableOpacity style={s`flex-1 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-4 shadow-md`}>
+              <TouchableOpacity style={s`flex-1 bg-purple-500 rounded-2xl p-4 shadow-md`}>
                 <Ionicons name="card-giftcard" size={32} color="white" />
                 <Text style={s`text-white font-bold mt-2`}>Rewards</Text>
                 <Text style={s`text-white text-xs opacity-90 mt-1`}>Redeem points</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={s`flex-1 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl p-4 shadow-md`}>
+              <TouchableOpacity style={s`flex-1 bg-blue-500 rounded-2xl p-4 shadow-md`}>
                 <Ionicons name="receipt-long" size={32} color="white" />
                 <Text style={s`text-white font-bold mt-2`}>Bills</Text>
                 <Text style={s`text-white text-xs opacity-90 mt-1`}>Pay utilities</Text>
@@ -218,37 +249,12 @@ export default function HomePage() {
           </View>
         </View>
       </ScrollView>
-
-      {/* Bottom Navigation */}
-      <View style={s`bg-white border-t border-gray-200 shadow-lg`}>
-        <View style={s`flex-row items-center justify-around py-3`}>
-          <TouchableOpacity style={s`items-center py-2`}>
-            <Ionicons name="home" size={26} color="#3b82f6" />
-            <Text style={s`text-xs text-blue-600 font-semibold mt-1`}>Home</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={s`items-center py-2`}>
-            <Ionicons name="store" size={26} color="#9ca3af" />
-            <Text style={s`text-xs text-gray-500 mt-1`}>Merchant</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={s`w-14 h-14 bg-blue-600 rounded-full items-center justify-center -mt-6 shadow-xl`}
-          >
-            <Ionicons name="qr-code-scanner" size={28} color="white" />
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={s`items-center py-2`}>
-            <Ionicons name="history" size={26} color="#9ca3af" />
-            <Text style={s`text-xs text-gray-500 mt-1`}>History</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={s`items-center py-2`} onPress={() => navigation.navigate('Profile')}>
-            <Ionicons name="person-outline" size={26} color="#9ca3af" />
-            <Text style={s`text-xs text-gray-500 mt-1`}>Profile</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
+      
+      {/* Floating Navigation Bar - Using your navbar component */}
+      <Navbar 
+        activePage={activePage} 
+        onNavigate={handleNavigate} 
+      />
+    </SafeAreaView>
   );
 }
