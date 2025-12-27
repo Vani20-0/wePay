@@ -59,12 +59,6 @@ export default function Welcome() {
               I already have an account
             </Text>
           </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => navigation.navigate('Home')}>
-            <Text style={s`text-center text-gray-600 mt-6`}>
-              Deal with this for today
-            </Text>
-          </TouchableOpacity>
         </View>
 
       </ScrollView>

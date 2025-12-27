@@ -59,7 +59,7 @@ export default function Onboard() {
         </View> 
           <View style={s`w-8`} /> 
         </View>
-        <StatusBar currentStep={0} totalSteps={3} />
+        <StatusBar currentBar={1} totalBars={3} currentStep={1} totalSteps={2}/>
   
         {/* Title and Subtitle */}
         <Text style={s`text-2xl font-bold text-gray-900 mb-1`}>
@@ -153,7 +153,7 @@ export default function Onboard() {
         <TouchableOpacity 
           style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
-          onPress={() => navigation.navigate('PersonalDetails')}
+          onPress={() => navigation.navigate('OTP')}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue

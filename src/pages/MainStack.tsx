@@ -7,6 +7,8 @@ import Onboard from './Onboard';
 import Welcome from './Welcome';
 import Profile from './Profile';
 import Home from './Home';
+import PersonalDetails from './PersonalDetails';
+import OTP from './OTP';
 import { ProfileProvider } from '../services/ProfileContext'; 
 
 export type RootStackParamList = {
@@ -48,8 +50,18 @@ export default function MainStack() {
             options={{headerShown: false}}
           />
           <Stack.Screen
+            name="OTP"
+            component={OTP}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
             name="Home"
             component={Home}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="PersonalDetails"
+            component={PersonalDetails}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

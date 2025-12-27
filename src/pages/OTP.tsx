@@ -30,7 +30,7 @@ export default function OTP({route}: any) {
       Alert.alert('Invalid OTP', 'Please enter the complete 4-digit OTP');
       return;
     }
-    navigation.navigate('PersonalDetails'); // later
+    navigation.navigate('PersonalDetails'); 
   };
 
   const handleResend = () => {
@@ -80,7 +80,8 @@ export default function OTP({route}: any) {
         </View>
           <View style={s`w-8`} />
         </View>
-        <StatusBar currentStep={1} totalSteps={2} />
+        <StatusBar currentBar={1} totalBars={3} currentStep={2} totalSteps={2}/>
+          
 
         <Text style={s`text-3xl font-bold text-black text-center mb-6`}>
           Verification Code
