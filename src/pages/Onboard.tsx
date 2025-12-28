@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Dimensions, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Dimensions, Image, Alert } from 'react-native';
 import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import StatusBar from '../components/statusbar';
+import {sendOtp} from '../utils/apicall';
 
 type OnboardNavProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -17,13 +18,17 @@ export default function Onboard() {
   const navigation = useNavigation<OnboardNavProp>();
 
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordsMatch, setPasswordsMatch] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
 
   const handleConfirmPasswordChange = (text) => {
     setConfirmPassword(text);
@@ -36,9 +41,32 @@ export default function Onboard() {
       setPasswordsMatch(text === confirmPassword);
     }
   };
+   
+  const handleContinue = async () => {
+    if (!isFormValid()) return;
+
+  try {
+    const response = await sendOtp(phoneNumber);
+
+    if (!response.data.success) {
+      Alert.alert('Error', response.data.message || 'Failed to send OTP');
+      return; // Stop if failed
+    }
+
+    // Navigate only if OTP successfully sent
+    navigation.navigate('OTP', {
+      phoneNumber,
+      formData: { email, password },
+    });
+
+  } catch (error: any) {
+    Alert.alert('Error', error.message || 'Failed to send OTP');
+  }
+};
+
 
   const isFormValid = () => {
-    return email && phone && password && confirmPassword && passwordsMatch && agreedToTerms;
+    return email && phoneNumber && password && confirmPassword && passwordsMatch && agreedToTerms;
   };
 
   return (
@@ -88,8 +116,8 @@ export default function Onboard() {
           <TextInput
             style={s`flex-1 text-sm text-gray-900`}
             placeholder="+977 900000000"
-            value={phone}
-            onChangeText={setPhone}
+            value={phoneNumber}
+            onChangeText={setPhoneNumber}
             keyboardType="phone-pad"
           />
         </View>
@@ -153,7 +181,7 @@ export default function Onboard() {
         <TouchableOpacity 
           style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
-          onPress={() => navigation.navigate('OTP')}
+          onPress={handleContinue}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue

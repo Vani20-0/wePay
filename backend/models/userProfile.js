@@ -19,19 +19,15 @@ const userProfileSchema = new mongoose.Schema({
         type: Date,
         required: true,
     },
-    address: {
-        type: String,
-        required: true,
-    },
     gender: {
         type: String,
         required: true,
         enum: ['Male', 'Female', 'Other'],
     },
-    imageUrl: {
-        type: String,
-        required: true,
-    },
+    // imageUrl: {
+    //     type: String,
+    //     required: true,
+    // },
     password:{
         type:String,
         required:true,

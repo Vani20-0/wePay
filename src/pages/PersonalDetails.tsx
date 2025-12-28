@@ -12,12 +12,17 @@ import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
+import { RouteProp } from '@react-navigation/native';
 import StatusBar from '../components/statusbar';
+import { createUserProfile } from '../utils/apicall';
+
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'PersonalDetails'>;
+type PersonalDetailsRouteProp = RouteProp<RootStackParamList, 'PersonalDetails'>;
 
-export default function PersonalDetails() {
+export default function PersonalDetails({ route }: { route: PersonalDetailsRouteProp }) {
   const navigation = useNavigation<NavProp>();
+  const { email, password, token } = route.params;
 
   const [step, setStep] = useState(1);
   const totalSteps = 3;
@@ -26,7 +31,7 @@ export default function PersonalDetails() {
   const [gender, setGender] = useState('');
   const [dob, setDob] = useState('');
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (step === 1 && !name.trim()) {
       Alert.alert('Required', 'Please enter your full name');
       return;
@@ -43,7 +48,30 @@ export default function PersonalDetails() {
     if (step < totalSteps) {
       setStep(step + 1);
     } else {
-      navigation.navigate('Complete2');
+      // All steps completed, submit data
+      try{
+        const profiledata = {
+          name,
+          email,
+          dob,
+          gender,
+          password
+        }
+        const response = await createUserProfile(profiledata, token);
+        if (response.data.success) {
+          Alert.alert('Success', 'Profile created successfully');
+          navigation.navigate('Complete2'); // Or any next screen
+        } else {
+          Alert.alert('Error', response.data.message || 'Failed to create profile');
+        }
+      } catch (error: any) {
+         Alert.alert(
+          'Error',
+           error?.response?.data?.message ||
+           error.message ||
+          'Failed to connect to server',
+        );
+      }
     }
   };
 
@@ -136,7 +164,7 @@ export default function PersonalDetails() {
 
             <View style={s`mb-10`}>
               <TextInput
-                placeholder="Date of Birth (DD/MM/YYYY)"
+                placeholder="Date of Birth (YYYY-MM-DD)"
                 value={dob}
                 onChangeText={setDob}
                 keyboardType="number-pad"

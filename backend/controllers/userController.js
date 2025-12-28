@@ -110,8 +110,8 @@ const verifyOtp = async (req, res) => {
     } else {
       return res.status(200).json({
         success: true,
-        msg: 'OTP verified, proceed to onboarding.',
-        redirect: 'onboarding',
+        msg: 'OTP verified, proceed to personal details.',
+        redirect: 'PersonalDetails',
         token: token,
         user: { userId: record.uid, phone_number: record.phone_number }
       });

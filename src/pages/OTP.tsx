@@ -12,29 +12,84 @@ import s from 'twrnc';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from './MainStack';
+import {sendOtp, verifyOtp} from '../utils/apicall';
 import StatusBar from '../components/statusbar';
+import { RouteProp } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 type OTPNavProp = NativeStackNavigationProp<RootStackParamList, 'OTP'>;
+type OTPRouteProp = RouteProp<RootStackParamList, 'OTP'>;
 
-export default function OTP({route}: any) {
+export default function OTP({route}: ({route: OTPRouteProp})) {
   const navigation = useNavigation<OTPNavProp>();
-
-
+  const { phoneNumber, formData } = route.params;
+  console.log('Phone Number from route params:', phoneNumber);
+  console.log('Form Data from route params:', formData.email);
   const numInputs = 4;
   const [otp, setOtp] = useState(Array(numInputs).fill(''));
   const inputs = useRef<Array<TextInput | null>>([]);
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     const enteredOtp = otp.join('');
     if (enteredOtp.length < 4) {
       Alert.alert('Invalid OTP', 'Please enter the complete 4-digit OTP');
       return;
     }
-    navigation.navigate('Complete1'); 
+    try {
+      const response = await verifyOtp(phoneNumber, enteredOtp);
+      console.log(response.data.token);
+
+      if (!response.data.success) {
+          Alert.alert(
+            'Verification failed',
+             response.data.message || 'Invalid OTP',
+          );
+          return;
+      }
+      //Successful verification
+      const {token,user,redirect} = response.data;
+      await EncryptedStorage.setItem('authToken', token);
+      await EncryptedStorage.setItem('user', JSON.stringify(user));
+
+      await AsyncStorage.setItem('authToken', token);
+      await AsyncStorage.setItem('userInfo', JSON.stringify(user));
+      await AsyncStorage.setItem('status', 'otpdone');
+      if (redirect === 'login') {
+        await AsyncStorage.setItem('status', 'profileComplete');
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Login', params: { token } }],
+        });
+      } else {
+        navigation.navigate('PersonalDetails', {
+          ...formData,
+          token
+        });
+      }
+    } catch (error) {
+      Alert.alert(
+        'Error',
+        error?.response?.data?.message ||
+          error.message ||
+          'Failed to verify OTP. Please try again.',
+      );
+      return;
+    }
+    // navigation.navigate('Complete1'); 
   };
 
-  const handleResend = () => {
-    Alert.alert('Resend OTP', 'OTP resend action (frontend only)');
+  const handleResend =async () => {
+    try {
+      const response = await sendOtp(phoneNumber);
+      if (response.data.success) {
+        Alert.alert('Success', 'OTP resent successfully');
+      } else {
+        Alert.alert('Failed', response.data.message || 'Could not resend OTP');
+      }
+    } catch {
+      Alert.alert('Error', 'Failed to connect to server');
+    }
   };
 
   const handleChange = (text: string, index: number) => {
@@ -91,7 +146,7 @@ export default function OTP({route}: any) {
           Please enter the code we just sent to
         </Text>
         <Text style={s`text-sm text-black text-center text-bold mb-2`}>
-          +977 9866290761
+          {phoneNumber}
         </Text>
 
         <View style={s`w-full mb-3 px-4 py-3`}>

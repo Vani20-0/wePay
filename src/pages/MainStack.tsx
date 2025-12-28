@@ -20,15 +20,15 @@ export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
   Welcome: undefined;
-  OTP: undefined;
-  PersonalDetails: undefined;
+  OTP: {phoneNumber: string; formData: {email: string, password: string}};
+  PersonalDetails:{email: string; password: string; token: string};
   Profile: undefined;
   Home: undefined
   Complete1:undefined;
   Complete2:undefined;
   Complete3:undefined;
   KYC:undefined;
-  Login:undefined;
+  Login:{token: string};
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
