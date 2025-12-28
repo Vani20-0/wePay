@@ -71,8 +71,7 @@ export default function Onboard() {
 
   return (
     <ScrollView style={s`flex-1 bg-white`}>
-      
-      <View style={s`px-4 pt-5`}>
+      <View style={s`px-4`}>
         {/* Header with Back Button and Logo */}
         <View style={s`flex-row items-center justify-between `}>
           <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
@@ -82,7 +81,7 @@ export default function Onboard() {
            <View style={s`items-center`}>
           <Image
             source={require('../assets/wepay.png')}
-            style={{ width: 150, height: 135, resizeMode: 'contain' }}
+            style={{ width: 150, height: 100, resizeMode: 'contain' }}
           />
         </View> 
           <View style={s`w-8`} /> 

@@ -34,11 +34,10 @@ const sendOtp = async (req, res) => {
             params: {
                 to: phone_number,
                 text: `Your wePay verification code is: ${otp}`,
-                from: process.env.PHONE_NUMBER, // Must be approved sender ID or number
+                from: process.env.PHONE_NUMBER,
                 p: process.env.SEVENAPI,
             },
         });
-        // console.log(response)
 
     return res.status(200).json({
       success: true,
