@@ -1,54 +1,40 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { 
   View, 
   Text, 
-  ScrollView, 
-  TouchableOpacity, 
-  StatusBar,
+  TouchableOpacity,
   ActivityIndicator,
-  RefreshControl,
-  SafeAreaView 
+  RefreshControl
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import { useProfile } from '../services/ProfileContext';
 import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
-import { Navbar } from '../components/navbar';
-import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from './MainStack';
+import { WithNavbar } from '../components/WithNavbar';
 
-type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Profile'>;
+// Mock profile data if context is not available
+const mockProfile = {
+  name: 'Shubham Yadav',
+  email: 'shubham.yadav@example.com',
+  kycVerified: false,
+  stats: {
+    transactions: 42,
+    received: 85000,
+    sent: 45000
+  }
+};
 
 export default function ProfilePage() {
-  const navigation = useNavigation<ProfileScreenNavigationProp>();
-  const { profile, loading, error, refreshProfile } = useProfile();
-  const [activePage, setActivePage] = useState('settings');
+  // Use your actual context or mock data
+  const { profile, loading, error, refreshProfile } = useProfile ? useProfile() : { 
+    profile: mockProfile, 
+    loading: false, 
+    error: null, 
+    refreshProfile: () => {} 
+  };
+  
   const onRefresh = () => {
     refreshProfile();
-  };
-
-  // Navigation handler for navbar
-  const handleNavigate = (pageId: string) => {
-    setActivePage(pageId);
-    
-    switch (pageId) {
-      case 'home':
-        navigation.navigate('Home');
-        break;
-      case 'stats':
-        // If you have a Stats screen, navigate to it
-        // navigation.navigate('Stats');
-        // If not, stay on profile
-        break;
-      case 'cards':
-        // If you have a Cards screen, navigate to it
-        // navigation.navigate('Cards');
-        // If not, stay on profile
-        break;
-      case 'settings':
-        break;
-    }
   };
 
   const handleKYCPress = () => {
@@ -61,22 +47,22 @@ export default function ProfilePage() {
     }
   };
 
-  // Show loading state
-  if (loading && !profile) {
+  // Loading state
+  if (loading) {
     return (
-      <SafeAreaView style={s`flex-1 bg-gray-50`}>
+      <WithNavbar>
         <View style={s`flex-1 items-center justify-center`}>
           <ActivityIndicator size="large" color="#3b82f6" />
           <Text style={s`mt-4 text-gray-600`}>Loading profile...</Text>
         </View>
-      </SafeAreaView>
+      </WithNavbar>
     );
   }
 
-  // Show error state
+  // Error state
   if (error) {
     return (
-      <SafeAreaView style={s`flex-1 bg-gray-50`}>
+      <WithNavbar>
         <View style={s`flex-1 items-center justify-center px-6`}>
           <Ionicons name="error-outline" size={60} color="#ef4444" />
           <Text style={s`mt-4 text-lg text-gray-800 font-semibold`}>Something went wrong</Text>
@@ -88,40 +74,33 @@ export default function ProfilePage() {
             <Text style={s`text-white font-semibold`}>Try Again</Text>
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </WithNavbar>
     );
   }
 
   return (
-    <SafeAreaView style={s`flex-1 bg-gray-50`}>
-      <StatusBar backgroundColor="#dbeafe" barStyle="dark-content" />
-      <ScrollView 
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s`pb-24`} // Add padding for navbar
-        refreshControl={
+    <WithNavbar>
           <RefreshControl
             refreshing={loading && !!profile}
             onRefresh={onRefresh}
             colors={['#3b82f6']}
             tintColor="#3b82f6"
           />
-        }
-      >
         {/* Header with back button */}
-        <View style={s`bg-blue-100 px-6 pt-6 pb-8 rounded-b-3xl`}>
+        <View style={s`bg-[#2d4870] px-6 pt-6 pb-8 rounded-b-3xl`}>
           <View style={s`flex-row items-center gap-3 mb-4`}>
-            <TouchableOpacity onPress={() => navigation.goBack()}>
+            {/* <TouchableOpacity onPress={() => navigation.goBack()}> */}
               <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
-                <Ionicons name="chevron-left" color="#1c7cf9ff" size={20} />
+                <Ionicons name="chevron-left" color="#2d4870" size={20} />
               </View>
-            </TouchableOpacity>
-            <Text style={s`text-xl font-semibold text-gray-800`}>Profile</Text>
+            {/* </TouchableOpacity> */}
+            <Text style={s`text-xl font-semibold text-white`}>Profile</Text>
           </View>
 
           {/* Profile Card */}
           <View style={s`bg-white rounded-3xl p-6 shadow-lg`}>
             <View style={s`flex-row items-center gap-4 mb-6`}>
-              <View style={s`w-16 h-16 bg-blue-500 rounded-full items-center justify-center`}>
+              <View style={s`w-16 h-16 bg-[#5DB9A0] rounded-full items-center justify-center`}>
                 <Ionicons name="person" color="white" size={32} />
               </View>
               <View style={s`flex-1`}>
@@ -210,8 +189,8 @@ export default function ProfilePage() {
                 onPress={() => console.log('Navigate to Personal Info')}
               >
                 <View style={s`flex-row items-center gap-4`}>
-                  <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Ionicons name="person-outline" color="#3b82f6" size={24} />
+                  <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
+                    <Ionicons name="person-outline" color="#5DB9A0" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Personal information</Text>
@@ -264,8 +243,8 @@ export default function ProfilePage() {
                 onPress={() => console.log('Navigate to Payment Methods')}
               >
                 <View style={s`flex-row items-center gap-4`}>
-                  <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Ionicons name="credit-card" color="#3b82f6" size={24} />
+                  <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
+                    <Ionicons name="credit-card" color="#5DB9A0" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Payment method</Text>
@@ -282,8 +261,8 @@ export default function ProfilePage() {
                 onPress={() => console.log('Navigate to Security')}
               >
                 <View style={s`flex-row items-center gap-4`}>
-                  <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Ionicons name="security" color="#3b82f6" size={24} />
+                  <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
+                    <Ionicons name="security" color="#5DB9A0" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Security and Privacy</Text>
@@ -306,8 +285,8 @@ export default function ProfilePage() {
                 onPress={() => console.log('Navigate to Notifications')}
               >
                 <View style={s`flex-row items-center gap-4`}>
-                  <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Ionicons name="notifications-none" color="#3b82f6" size={24} />
+                  <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
+                    <Ionicons name="notifications-none" color="#5DB9A0" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>Notifications</Text>
@@ -324,8 +303,8 @@ export default function ProfilePage() {
                 onPress={() => console.log('Navigate to Settings')}
               >
                 <View style={s`flex-row items-center gap-4`}>
-                  <View style={s`w-12 h-12 bg-blue-100 rounded-full items-center justify-center`}>
-                    <Ionicons name="settings" color="#3b82f6" size={24} />
+                  <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
+                    <Ionicons name="settings" color="#5DB9A0" size={24} />
                   </View>
                   <View>
                     <Text style={s`font-semibold text-gray-800`}>App Settings</Text>
@@ -354,13 +333,6 @@ export default function ProfilePage() {
             </TouchableOpacity>
           </View>
         </View>
-      </ScrollView>
-      
-      {/* Floating Navigation Bar */}
-      <Navbar 
-        activePage={activePage} 
-        onNavigate={handleNavigate} 
-      />
-    </SafeAreaView>
+    </WithNavbar>
   );
 }
