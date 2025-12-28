@@ -67,7 +67,7 @@ export default function OTP({route}: ({route: OTPRouteProp})) {
           token
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       Alert.alert(
         'Error',
         error?.response?.data?.message ||

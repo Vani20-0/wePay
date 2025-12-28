@@ -6,11 +6,15 @@ import {
   TouchableOpacity,
   ScrollView,
   Image,
+  Alert,
 } from 'react-native';
 import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
+import { login } from '../utils/apicall';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type OnboardNavProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -31,6 +35,67 @@ export default function Login() {
       password &&
       (loginMethod === 'email' ? email : phone)
     );
+  };
+
+  const handleLogin = async () => {
+    try{
+      // Determine which identifier to use based on login method
+      const identifier = loginMethod === 'email' ? email : phone;
+    
+      if (!identifier || !password) {
+        Alert.alert('Error', 'Please fill in all fields');
+        return;
+      }
+
+      // Validate email format if using email
+      if (loginMethod === 'email') {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+         Alert.alert('Error', 'Please enter a valid email address');
+         return;
+        }
+      }
+
+      // Validate phone format if using phone
+      if (loginMethod === 'phone') {
+        // Remove any non-digit characters
+        const cleanPhone = phone.replace(/\D/g, '');
+        if (cleanPhone.length < 10) {
+          Alert.alert('Error', 'Please enter a valid phone number');
+          return;
+        }
+      }
+
+      const response = await login(identifier,password);
+      console.log(response.data);
+      if (!response.data.success) {
+                Alert.alert(
+                  'Verification failed',
+                   response.data.message || 'Login failed',
+                );
+                return;
+            }
+      //Successful verification
+      const {token,user,redirect} = response.data;
+      await EncryptedStorage.setItem('authToken', token);
+      await EncryptedStorage.setItem('user', JSON.stringify(user));
+
+      await AsyncStorage.setItem('status', 'LoginSuccess');
+      if (redirect === 'home') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+      }
+    }catch(error:any){
+      Alert.alert(
+              'Error',
+              error?.response?.data?.message ||
+                error.message ||
+                'Failed login. Please try again.',
+            );
+            return;
+    }
   };
 
   return (
@@ -151,7 +216,7 @@ export default function Login() {
         <TouchableOpacity
           style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
           disabled={!isFormValid()}
-          onPress={() => navigation.navigate('Home')}
+          onPress={handleLogin}
         >
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue

@@ -7,52 +7,79 @@ dotenv.config({path: "../.env"});
 
 const login = async (req, res) => {
   try {
-    const { phone_number,password } = req.body;
+    const { identifier, password } = req.body;
 
-    //Verify user exists
-    const record = await usermodel.findOne({ phone_number });
-    if (!record) {
+    if (!identifier || !password) {
       return res.status(400).json({
-        success: false,
-        msg: 'User not found',
+       success: false,
+        message: "Phone number/Email and password are required",
       });
     }
 
-    if (!record.phone_verified) {
+    //Determine if identifier is phone number or email
+    const isEmail = identifier.includes('@');
+
+    //Logic based on identifier type
+    let query;
+    if (isEmail) {
+      const profile = await userProfile.findOne({ email: identifier }).lean();
+      if (!profile) {
+        return res.status(404).json({ 
+          success: false,
+          message: 'User not found' 
+        });
+      }
+      query = { uid: profile.uid };
+    } else {
+      query = { phone_number: identifier };
+    }
+
+    //Verify user exists
+    const record = await usermodel.findOne(query).lean();
+    if (!record) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    //Check phone verification for phone login only
+    if (!isEmail && !record.phone_verified) {
       return res.status(403).json({
         success: false,
-        msg: "Phone number not verified",
+        message: "Phone number not verified",
      });
    }
 
     //Fetch user profile
-    const profile=await userProfile.findOne({uid:record.uid});
+    const profile=await userProfile.findOne({uid:record.uid}).lean();
     if(!profile){
-      return res.status(400).json({
+      return res.status(404).json({
         success: false,
-        msg: 'User profile not found',
+        message: 'User profile not found',
       });
     }
 
     //Verify password
     const isPasswordValid=await bcrypt.compare(password,profile.password);
     if(!isPasswordValid){
-      return res.status(400).json({
+      return res.status(401).json({
         success: false,
-        msg: 'Invalid password',
+        message: 'Invalid password',
       });
     }
 
     //Generate token
     const token = generateToken({
       uid: record.uid,
-      phone_number: record.phone_number
+      phone_number: record.phone_number,
+      email: profile.email,
     });
     
     //Success response
     return res.status(200).json({
       success: true,
-      msg: 'Login successful',
+      message: 'Login successful',
       token: token,
       user:
        { userId: record.uid,
@@ -60,11 +87,12 @@ const login = async (req, res) => {
          name: profile.name,
          email: profile.email,
         },
+      redirect:'home'
     });
   } catch (error) {
     return res.status(500).json({
       success: false,
-      msg: error.message,
+      message: error.message,
     });
   }
 };

@@ -37,3 +37,10 @@ export const createUserProfile = (profileData: any, token: string) => {
     },
   });
 };
+
+export const login = (identifier: string, password: string) => {
+  return api.post('login/', {
+    identifier,
+    password,
+  });
+};
