@@ -29,7 +29,7 @@ export const verifyOtp = (phoneNumber, otp) => {
   );
 };
 
-export const createUserProfile = (profileData: any, token: string) => {
+export const createUserProfile = (profileData, token) => {
   return api.post('profile/', profileData, {
     headers: {
       'Content-Type': 'application/json',
@@ -38,9 +38,30 @@ export const createUserProfile = (profileData: any, token: string) => {
   });
 };
 
-export const login = (identifier: string, password: string) => {
+export const login = (identifier, password) => {
   return api.post('login/', {
     identifier,
     password,
   });
+};
+
+export const ForgotPasswordsendOtp = email => {
+  console.log(email);
+  return api.post('forgotPassword/send-otp', JSON.stringify({email}), {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+};
+
+export const ForgotPasswordverifyOtp = (email, otp,password) => {
+  return api.post(
+    'forgotPassword/reset-password',
+    JSON.stringify({email, otp, newPassword: password}),
+    {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    },
+  );
 };

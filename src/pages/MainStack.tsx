@@ -14,6 +14,7 @@ import KYC from './KYC';
 import PersonalDetails from './PersonalDetails';
 import OTP from './OTP';
 import Login from './Login';
+import ForgotPassword from './ForgotPassword';
 import { ProfileProvider } from '../services/ProfileContext'; 
 
 export type RootStackParamList = {
@@ -29,6 +30,7 @@ export type RootStackParamList = {
   Complete3:undefined;
   KYC:undefined;
   Login:{token: string};
+  ForgotPassword:undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -97,6 +99,11 @@ export default function MainStack() {
           <Stack.Screen
             name="Login"
             component={Login}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="ForgotPassword"
+            component={ForgotPassword}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

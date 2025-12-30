@@ -60,7 +60,7 @@ export default function Login() {
       if (loginMethod === 'phone') {
         // Remove any non-digit characters
         const cleanPhone = phone.replace(/\D/g, '');
-        if (cleanPhone.length < 10) {
+        if (cleanPhone.length < 10 || cleanPhone.length > 10) {
           Alert.alert('Error', 'Please enter a valid phone number');
           return;
         }
@@ -97,6 +97,10 @@ export default function Login() {
             return;
     }
   };
+
+  const handleForgotPassword = () => {
+    navigation.navigate('ForgotPassword');
+  }
 
   return (
     <ScrollView style={s`flex-1 bg-white`}>
@@ -221,6 +225,12 @@ export default function Login() {
           <Text style={s`text-white text-center font-semibold text-lg`}>
             Continue
           </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={handleForgotPassword}>
+            <Text style={s`text-center text-gray-600 mt-6`}>
+              Forgot Password?
+            </Text>
         </TouchableOpacity>
 
       </View>

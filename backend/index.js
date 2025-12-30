@@ -6,6 +6,7 @@ const cors = require('cors');
 const userRoutes = require('./routes/userRoute');
 const loginRoutes = require('./routes/LoginRoutes');
 const userPRoutes = require('./routes/userPRoute');
+const ForgotPasswordRoutes = require('./routes/ForgotPasswordRoutes');
 
 dotenv.config({path: '../.env'});
 
@@ -30,6 +31,7 @@ mongoose
 app.use('/api', userRoutes);
 app.use('/api/login', loginRoutes);
 app.use('/api/profile', userPRoutes);
+app.use('/api/forgotPassword', ForgotPasswordRoutes);
 app.use("/uploads", express.static("uploads"));
 
 app.listen(port, '0.0.0.0', () => {
