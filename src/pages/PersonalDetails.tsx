@@ -15,6 +15,7 @@ import { RootStackParamList } from './MainStack';
 import { RouteProp } from '@react-navigation/native';
 import StatusBar from '../components/statusbar';
 import { createUserProfile } from '../utils/apicall';
+import { isValidDOB,isValidName } from '../utils/validation'; 
 
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'PersonalDetails'>;
@@ -36,6 +37,10 @@ export default function PersonalDetails({ route }: { route: PersonalDetailsRoute
       Alert.alert('Required', 'Please enter your full name');
       return;
     }
+    if (step === 1 && !isValidName(name)) {
+        Alert.alert('Invalid Name', 'Please enter a valid full name.');
+        return;
+    }
     if (step === 2 && !gender) {
       Alert.alert('Required', 'Please select your gender');
       return;
@@ -44,10 +49,15 @@ export default function PersonalDetails({ route }: { route: PersonalDetailsRoute
       Alert.alert('Required', 'Please enter your date of birth');
       return;
     }
+    if (step === 3 && !isValidDOB(dob)) {
+        Alert.alert('Invalid DOB', 'Please enter a valid date of birth in YYYY-MM-DD format.');
+        return;
+    }
 
     if (step < totalSteps) {
       setStep(step + 1);
-    } else {
+    }
+    else {
       // All steps completed, submit data
       try{
         const profiledata = {

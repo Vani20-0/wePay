@@ -42,6 +42,12 @@ export default function ForgotPassword() {
       return;
     }
 
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+
     try {
       await ForgotPasswordsendOtp(email);
       Alert.alert('OTP Sent', 'Check your email for OTP');

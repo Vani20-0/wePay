@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import StatusBar from '../components/statusbar';
 import { sendOtp } from '../utils/apicall';
+import {isValidEmail,isValidPhoneNumber} from '../utils/validation';
 
 type OnboardNavProp = NativeStackNavigationProp<RootStackParamList, 'Onboard'>;
 
@@ -68,7 +69,17 @@ export default function Onboard() {
 
   const handleContinue = async () => {
     if (!isFormValid()) return;
+  
+    // Validate email format
+    if (!isValidEmail(email)) {
+      return;
+    }
 
+    // Validate phone number format
+    if (!isValidPhoneNumber(phoneNumber)) {
+      return;
+    }
+    
     try {
       const response = await sendOtp(phoneNumber);
 
