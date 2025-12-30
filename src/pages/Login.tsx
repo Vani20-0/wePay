@@ -17,14 +17,14 @@ import { RootStackParamList } from './MainStack';
 import { login } from '../utils/apicall';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import ReactNativeBiometrics, { BiometryTypes } from 'react-native-biometrics';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 
-type OnboardNavProp = NativeStackNavigationProp<
-  RootStackParamList,
-  'Login'
->;
+type OnboardNavProp = NativeStackNavigationProp<RootStackParamList, 'Login'>;
 
 export default function Login() {
   const navigation = useNavigation<OnboardNavProp>();
+  const rnBiometrics = new ReactNativeBiometrics();
 
   // Form states
   const [loginMethod, setLoginMethod] = useState<'email' | 'phone'>('email');
@@ -64,8 +64,7 @@ export default function Login() {
   const isFormValid = () => password && (loginMethod === 'email' ? email : phone);
 
   const handleLogin = async () => {
-    try{
-      // Determine which identifier to use based on login method
+    try {
       const identifier = loginMethod === 'email' ? email : phone;
       if (!identifier || !password) return;
 
@@ -75,7 +74,6 @@ export default function Login() {
       const { token, user, redirect } = response.data;
       await EncryptedStorage.setItem('authToken', token);
       await EncryptedStorage.setItem('user', JSON.stringify(user));
-
       await AsyncStorage.setItem('status', 'LoginSuccess');
 
       if (redirect === 'home') navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
@@ -152,7 +150,6 @@ export default function Login() {
   return (
     <ScrollView style={s`flex-1 bg-white`} contentContainerStyle={s`flex-grow`}>
       <View style={s`px-4 pt-5`}>
-
         {/* Header */}
         <View style={s`flex-row items-center justify-between`}>
           <TouchableOpacity style={s`w-8 h-12 items-center justify-center`} onPress={() => navigation.goBack()}>
@@ -165,7 +162,7 @@ export default function Login() {
         <Text style={s`text-2xl font-bold text-gray-900 mb-2`}>Login to your account</Text>
         <Text style={s`text-sm text-gray-500 mb-6`}>Access your account to send, receive, and manage payments effortlessly.</Text>
 
-        {/* Login Method Switch */}
+        {/* Login Method Tabs */}
         <View style={s`flex-row mb-6`}>
           {['email', 'phone'].map(method => (
             <TouchableOpacity key={method} style={s`flex-1 items-center`} onPress={() => setLoginMethod(method as 'email' | 'phone')}>
