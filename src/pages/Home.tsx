@@ -13,7 +13,7 @@ import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
-
+import { WithNavbar } from '../components/WithNavbar';
 type NavProp = NativeStackNavigationProp<
   RootStackParamList,
   'Home'
@@ -74,6 +74,10 @@ export default function HomePage() {
   };
 
   return (
+    <WithNavbar 
+  activePage={activePage}
+  onNavigate={handleNavigate}
+>
     <View style={s`flex-1 bg-gray-50`}>
       <StatusBar backgroundColor="#2C4A6B" barStyle="light-content" />
       
@@ -239,5 +243,6 @@ export default function HomePage() {
         </View>
       </View>
     </View>
+    </WithNavbar>
   );
 }
