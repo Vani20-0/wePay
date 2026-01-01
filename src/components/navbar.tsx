@@ -101,7 +101,7 @@ export function Navbar({ activePage, onNavigate, navItems, onScanPress }) {
           onPress={onScanPress}
           activeOpacity={0.85}
           style={[
-            s`bg-[#17B897] items-center justify-center shadow-2xl`,
+            s`bg-[#17B897] items-center justify-center shadow-md`,
             { 
               width: BUTTON_SIZE,
               height: BUTTON_SIZE,
