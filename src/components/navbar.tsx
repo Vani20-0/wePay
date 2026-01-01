@@ -1,115 +1,117 @@
-// components/navbar.tsx
 import React from 'react';
 import { View, TouchableOpacity, Text, useWindowDimensions } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import Ionicons from 'react-native-vector-icons/MaterialIcons'; // or use MaterialCommunityIcons
+import Ionicons from 'react-native-vector-icons/MaterialIcons';
+import Svg, { Path } from 'react-native-svg';
+
 import s from 'twrnc';
 
-interface NavItem {
-  id: string;
-  label: string;
-  icon: string;
-  activeIcon?: string;
-  screen: string;
-  isActive: boolean;
-  displayIcon: string;
-}
+const NAV_HEIGHT = 80;
+const BUTTON_SIZE = 64; // Size of the scan button
+const CUTOUT_RADIUS = BUTTON_SIZE / 2 + 4 ; 
+const BUTTON_OFFSET = BUTTON_SIZE / 2 + 4; 
 
-interface NavbarProps {
-  activePage: string;
-  onNavigate: (pageId: string) => void;
-  navItems: NavItem[];
-  onScanPress?: () => void;
-}
-
-export function Navbar({ activePage, onNavigate, navItems, onScanPress }: NavbarProps) {
+export function Navbar({ activePage, onNavigate, navItems, onScanPress }) {
   const { width } = useWindowDimensions();
-  
+  const navWidth = Math.min(width - 16, 500);
+  const centerX = navWidth / 2;
+
   return (
-    <View 
-   style={[
-    s`absolute bottom-2`, 
-    { 
-      left: '50%',
-      transform: [{ translateX: -Math.min(width - 16, 500) / 2 }],
-      width: Math.min(width - 16, 500) 
-    }
-  ]}
->
-      <View style={s`px-2`}>
-        <View style={s`bg-white/90 rounded-3xl shadow-2xl border border-white/60 px-4 py-2`}>
-          <View style={s`flex-row justify-around items-center`}>
-            {navItems.slice(0, 2).map((item) => ( // First 2 items (Home, Stats)
-              <TouchableOpacity
-                key={item.id}
-                onPress={() => onNavigate(item.id)}
-                style={s`items-center gap-1`}
-                activeOpacity={0.7}
-              >
-                <View 
-                  style={[
-                    s`w-12 h-12 rounded-2xl items-center justify-center`,
-                    item.isActive && s`bg-[#17B897] shadow-lg`
-                  ]}
-                >
-                  <Icon
-                    name={item.displayIcon}
-                    size={24}
-                    color={item.isActive ? '#FFFFFF' : '#666666'}
-                  />
-                </View>
-                <Text style={[
-                  s`text-xs`,
-                  item.isActive ? s`text-black-500 font-semibold` : s`text-gray-600 opacity-60`
-                ]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
+    <View
+      style={[
+        s`absolute bottom-2`,
+        {
+          left: '50%',
+          transform: [{ translateX: -navWidth / 2 }],
+          width: navWidth,
+        },
+      ]}
+    >
+      {/* SVG NAV BACKGROUND WITH CUTOUT */}
+      <View style={{ height: NAV_HEIGHT }}>
+        <Svg width={navWidth} height={NAV_HEIGHT}>
+          <Path
+            fill="rgba(255,255,255,0.92)"
+            d={`
+              M0 24
+              Q0 0 24 0
+              H${centerX - CUTOUT_RADIUS}
+              A${CUTOUT_RADIUS} ${CUTOUT_RADIUS} 0 0 0 ${centerX + CUTOUT_RADIUS} 0
+              H${navWidth - 24}
+              Q${navWidth} 0 ${navWidth} 24
+              V${NAV_HEIGHT - 24}
+              Q${navWidth} ${NAV_HEIGHT} ${navWidth - 24} ${NAV_HEIGHT}
+              H24
+              Q0 ${NAV_HEIGHT} 0 ${NAV_HEIGHT - 24}
+              Z
+            `}
+          />
+        </Svg>
 
-            {/* Scan/Pay Button in Middle */}
-            <View style={s`relative -top-6`}>
-              <TouchableOpacity
-                onPress={onScanPress || (() => console.log('Scan pressed'))}
-                style={s`items-center`}
-                activeOpacity={0.8}
-              >
-                <View style={s`w-16 h-16 bg-[#17B897] to-cyan-400 rounded-full items-center justify-center shadow-2xl shadow-blue-500/50`}>
-                  <Ionicons name="qr-code-scanner" size={32} color="white" />
-                </View>
-                <Text style={s`text-xs text-gray-600 mt-1`}>Scan</Text>
-              </TouchableOpacity>
-            </View>
+        {/* NAV ITEMS */}
+        <View style={s`absolute inset-0 flex-row justify-around items-center px-6`}>
+          {navItems.slice(0, 2).map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => onNavigate(item.id)}
+              style={s`items-center gap-1`}
+            >
+              <Icon
+                name={item.displayIcon}
+                size={24}
+                color={item.isActive ? '#17B897' : '#666'}
+              />
+              <Text style={s`text-xs text-gray-600`}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
 
-            {navItems.slice(2).map((item) => ( // Last 2 items (Cards, Profile)
-              <TouchableOpacity
-                key={item.id}
-                onPress={() => onNavigate(item.id)}
-                style={s`items-center gap-1`}
-                activeOpacity={0.7}
-              >
-                <View 
-                  style={[
-                    s`w-12 h-12 rounded-2xl items-center justify-center`,
-                    item.isActive && s`bg-[#17B897] shadow-lg`
-                  ]}
-                >
-                  <Icon
-                    name={item.displayIcon}
-                    size={24}
-                    color={item.isActive ? '#FFFFFF' : '#666666'}
-                  />
-                </View>
-                <Text style={[
-                  s`text-xs`,
-                  item.isActive ? s`text-black-500 font-semibold` : s`text-gray-600 opacity-60`
-                ]}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          {/* Spacer for cutout */}
+          <View style={{ width: CUTOUT_RADIUS * 2 + 16 }} />
+
+          {navItems.slice(2).map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => onNavigate(item.id)}
+              style={s`items-center gap-1`}
+            >
+              <Icon
+                name={item.displayIcon}
+                size={24}
+                color={item.isActive ? '#17B897' : '#666'}
+              />
+              <Text style={s`text-xs text-gray-600`}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
+      </View>
+
+      {/* FLOATING SCAN BUTTON */}
+      <View 
+        style={[
+          s`absolute left-1/2`,
+          { top: -BUTTON_OFFSET }
+        ]} 
+        pointerEvents="box-none"
+      >
+        <TouchableOpacity
+          onPress={onScanPress}
+          activeOpacity={0.85}
+          style={[
+            s`bg-[#17B897] items-center justify-center shadow-2xl`,
+            { 
+              width: BUTTON_SIZE,
+              height: BUTTON_SIZE,
+              borderRadius: BUTTON_SIZE / 2,
+              transform: [{ translateX: -BUTTON_SIZE / 2 }]
+            },
+          ]}
+        >
+          <Ionicons name="qr-code-scanner" size={32} color="white" />
+        </TouchableOpacity>
       </View>
     </View>
   );
