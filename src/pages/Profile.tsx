@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use } from 'react';
 import { 
   View, 
   Text, 
@@ -11,6 +11,15 @@ import { useProfile } from '../services/ProfileContext';
 import { formatNumber } from '../utils/formatNumber';
 import s from 'twrnc';
 import { WithNavbar } from '../components/WithNavbar';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from './MainStack';
+
+
+type NavProp = NativeStackNavigationProp<
+  RootStackParamList,
+  'Complete1'
+>;
 
 // Mock profile data if context is not available
 const mockProfile = {
@@ -24,8 +33,9 @@ const mockProfile = {
   }
 };
 
+
 export default function ProfilePage() {
-  // Use your actual context or mock data
+  const navigation = useNavigation<NavProp>();
   const { profile, loading, error, refreshProfile } = useProfile ? useProfile() : { 
     profile: mockProfile, 
     loading: false, 
@@ -258,7 +268,7 @@ export default function ProfilePage() {
 
               <TouchableOpacity 
                 style={s`flex-row items-center justify-between p-4`}
-                onPress={() => console.log('Navigate to Security')}
+                onPress={() => navigation.navigate('Security')}
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>
