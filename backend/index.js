@@ -7,6 +7,7 @@ const userRoutes = require('./routes/userRoute');
 const loginRoutes = require('./routes/LoginRoutes');
 const userPRoutes = require('./routes/userPRoute');
 const ForgotPasswordRoutes = require('./routes/ForgotPasswordRoutes');
+const fundTransferRoutes = require('./routes/FundTransferRoutes');
 
 dotenv.config({path: '../.env'});
 
@@ -33,6 +34,7 @@ app.use('/api/login', loginRoutes);
 app.use('/api/profile', userPRoutes);
 app.use('/api/forgotPassword', ForgotPasswordRoutes);
 app.use("/uploads", express.static("uploads"));
+app.use('/api/transfer',fundTransferRoutes );
 
 app.listen(port, '0.0.0.0', () => {
   console.log(

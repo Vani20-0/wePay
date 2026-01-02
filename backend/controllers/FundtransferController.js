@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Wallet = require('../models/Walletmodel');
+const userProfile = require("../models/userProfile");
 const Transaction = require('../models/Transactionmodel');
 
 const TransferFunds = async (senderId, receiverId, amount, description = '') => {
@@ -11,16 +12,22 @@ const TransferFunds = async (senderId, receiverId, amount, description = '') => 
       throw new Error('Amount must be positive');
     }
     
-    if (senderId.toString() === receiverId.toString()) {
+    if (senderId === receiverId) {
       throw new Error('Cannot transfer to yourself');
     }
+
+    const senderprofile = await userProfile.findOne({ uid: senderId }).lean();
+    if (!senderprofile) throw new Error('Sender not found');
+
+    const receiverprofile = await userProfile.findOne({ uid: receiverId }).lean();
+    if (!receiverprofile) throw new Error('Receiver not found');
 
     session.startTransaction();
 
     // Atomicity: lock and deduct from sender
     const senderUpdate = await Wallet.findOneAndUpdate(
       {
-        _id: senderId,
+        uid: senderId,
         balance: { $gte: amount },
         isActive: true,
         isLocked: { $ne: true }
@@ -32,7 +39,6 @@ const TransferFunds = async (senderId, receiverId, amount, description = '') => 
       {
         session,
         new: true, // Return updated document
-        select: 'balance email name' // Return only needed fields for efficient memory use
       }
     );
 
@@ -43,7 +49,7 @@ const TransferFunds = async (senderId, receiverId, amount, description = '') => 
     // Atomicity: lock and credit to receiver
     const receiverUpdate = await Wallet.findOneAndUpdate(
       {
-        _id: receiverId,
+        uid: receiverId,
         isActive: true,
         isLocked: { $ne: true }
       },
@@ -77,9 +83,6 @@ const TransferFunds = async (senderId, receiverId, amount, description = '') => 
       receiverBalanceBefore: receiverUpdate.balance - amount,
       receiverBalanceAfter: receiverUpdate.balance,
       
-      // Metadata
-      ipAddress: req?.ip, //to see if request arrived from a new location, shows suspicious activity
-      userAgent: req?.headers['user-agent'],
       timestamp: new Date()
     }], { session });
 
@@ -99,29 +102,10 @@ const TransferFunds = async (senderId, receiverId, amount, description = '') => 
     if (session.inTransaction()) {
       await session.abortTransaction();
     }
-    
-    console.error('Transfer failed:', {
-      senderId,
-      receiverId,
-      amount,
-      error: error.message,
-      timestamp: new Date()
-    });
-    
-    // To distinguish between business and system errors
-    const isBusinessError = [
-      'Insufficient balance',
-      'Receiver account not found',
-      'Amount must be positive'
-    ].some(msg => error.message.includes(msg));
-    
-    throw {
-      message: error.message,
-      code: isBusinessError ? 'BUSINESS_ERROR' : 'SYSTEM_ERROR',
-      retryable: !isBusinessError
-    };
-    
+    throw error;
   } finally {
     session.endSession();
   }
-}
+};
+
+module.exports = {TransferFunds};
