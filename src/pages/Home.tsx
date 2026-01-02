@@ -110,7 +110,7 @@ export default function HomePage() {
                   <Text style={s`text-white text-xs font-bold`}>3</Text>
                 </View>
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
                 <View style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}>
                   <Ionicons name="person" size={24} color="#2C4A6B" />
                 </View>
