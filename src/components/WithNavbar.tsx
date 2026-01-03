@@ -1,15 +1,14 @@
-// components/WithNavbar.tsx
-import React, { useState, useEffect } from 'react';
-import { 
-  SafeAreaView, 
-  ScrollView, 
-  View, 
-  useWindowDimensions 
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  SafeAreaView,
+  ScrollView,
+  View,
+  Animated,
 } from 'react-native';
 import { Navbar } from './navbar';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../types/navigation'; // Adjust path as needed
+import { RootStackParamList } from '../pages/MainStack';
 import s from 'twrnc';
 
 interface WithNavbarProps {
@@ -24,141 +23,146 @@ interface WithNavbarProps {
 
 type NavigationType = NativeStackNavigationProp<RootStackParamList>;
 
-// Navigation configuration - define all navbar items and their destinations
 const NAV_ITEMS = [
-  { 
-    id: 'home', 
-    label: 'Home',
-    icon: 'home-outline',
-    activeIcon: 'home',
-    screen: 'Home' as keyof RootStackParamList 
-  },
-  { 
-    id: 'stats', 
-    label: 'Payments',
-    icon: 'cash-multiple',
-    activeIcon: 'cash-multiple',
-    screen: 'Stats' as keyof RootStackParamList // Create this screen or handle gracefully
-  },
-  { 
-    id: 'cards', 
-    label: 'Cards',
-    icon: 'wallet-outline',
-    activeIcon: 'wallet',
-    screen: 'Cards' as keyof RootStackParamList // Create this screen or handle gracefully
-  },
-  { 
-    id: 'settings', 
-    label: 'Profile',
-    icon: 'account-outline',
-    activeIcon: 'account-outline',
-    screen: 'Profile' as keyof RootStackParamList 
-  },
+  { id: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home', screen: 'Home' as keyof RootStackParamList },
+  { id: 'stats', label: 'Payments', icon: 'cash-multiple', activeIcon: 'cash-multiple', screen: 'Stats' as keyof RootStackParamList },
+  { id: 'cards', label: 'Cards', icon: 'wallet-outline', activeIcon: 'wallet', screen: 'Cards' as keyof RootStackParamList },
+  { id: 'settings', label: 'Profile', icon: 'account-outline', activeIcon: 'account-outline', screen: 'Profile' as keyof RootStackParamList },
 ];
 
-export function WithNavbar({ 
-  children, 
+export function WithNavbar({
+  children,
   showNavbar = true,
   scrollEnabled = true,
   backgroundColor = 'bg-gray-50',
-  customNavbarActions = {}
+  customNavbarActions = {},
 }: WithNavbarProps) {
   const navigation = useNavigation<NavigationType>();
   const route = useRoute();
-  const { width } = useWindowDimensions();
-  
-  // Get current active page based on route name
+
+  /* ---------------- Active Page Logic ---------------- */
   const getActivePage = () => {
-    const currentRouteName = route.name;
-    
-    // Find the nav item that matches the current screen
-    const activeItem = NAV_ITEMS.find(item => item.screen === currentRouteName);
-    
-    // If no direct match, try to map based on screen name
-    if (!activeItem) {
-      switch (currentRouteName) {
-        case 'Home':
-          return 'home';
-        case 'Profile':
-          return 'settings';
-        case 'Stats':
-          return 'stats';
-        case 'Cards':
-          return 'cards';
-        default:
-          return 'home'; // Default to home
-      }
+    const match = NAV_ITEMS.find(i => i.screen === route.name);
+    if (match) return match.id;
+
+    switch (route.name) {
+      case 'Profile':
+        return 'settings';
+      case 'Stats':
+        return 'stats';
+      case 'Cards':
+        return 'cards';
+      default:
+        return 'home';
     }
-    
-    return activeItem.id;
   };
-  
+
   const [activePage, setActivePage] = useState(getActivePage());
-  
-  // Update active page when route changes
+
   useEffect(() => {
     setActivePage(getActivePage());
   }, [route.name]);
-  
-  // Handle navbar item press
+
   const handleNavbarPress = (pageId: string) => {
-    // Don't navigate if already on the target page
-    if (pageId === activePage) {
-      return;
-    }
-    
-    // Check if there's a custom action for this page
+    if (pageId === activePage) return;
+
     if (customNavbarActions[pageId]) {
       customNavbarActions[pageId]();
       return;
     }
-    
-    // Find the target screen for this pageId
-    const targetItem = NAV_ITEMS.find(item => item.id === pageId);
-    
-    if (!targetItem) {
-      console.warn(`No screen configured for pageId: ${pageId}`);
-      return;
+
+    const target = NAV_ITEMS.find(i => i.id === pageId);
+    if (!target) return;
+
+    if (route.name !== target.screen) {
+      navigation.navigate(target.screen);
     }
-    
-    // Check if we're already on the target screen
-    const targetScreen = targetItem.screen;
-    if (route.name === targetScreen) {
-      return;
-    }
-    
-    // Navigate to the target screen
-    navigation.navigate(targetScreen);
   };
-  
-  // Prepare navbar items with proper icons
-  const getNavItems = () => {
-    return NAV_ITEMS.map(item => ({
+
+  const getNavItems = () =>
+    NAV_ITEMS.map(item => ({
       ...item,
       isActive: activePage === item.id,
-      // Use active icon if active, otherwise regular icon
-      displayIcon: activePage === item.id && item.activeIcon ? item.activeIcon : item.icon
+      displayIcon: activePage === item.id ? item.activeIcon : item.icon,
     }));
+
+  /* ---------------- Floating Navbar Logic ---------------- */
+  const [navbarVisible, setNavbarVisible] = useState(true);
+  const hideTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navbarAnim = useRef(new Animated.Value(1)).current;
+
+  // Flag to skip first auto-hide until user scrolls
+  const firstLoad = useRef(true);
+
+  // Animate navbar whenever visibility changes
+  useEffect(() => {
+    Animated.timing(navbarAnim, {
+      toValue: navbarVisible ? 1 : 0,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  }, [navbarVisible]);
+
+  // Scroll handlers
+  const handleScrollBegin = () => {
+    if (hideTimeout.current) clearTimeout(hideTimeout.current);
+
+    // First interaction happened
+    if (firstLoad.current) firstLoad.current = false;
+
+    setNavbarVisible(true);
   };
-  
+
+  const handleScrollEnd = () => {
+    // Do not hide if still on first load (no scroll yet)
+    if (firstLoad.current) return;
+
+    hideTimeout.current = setTimeout(() => {
+      setNavbarVisible(false);
+    }, 2800); // hide after 2.8s of inactivity
+  };
+
+  /* ---------------- Layout ---------------- */
   const ContentWrapper = scrollEnabled ? ScrollView : View;
-  const contentProps = scrollEnabled ? {
-    showsVerticalScrollIndicator: false,
-    contentContainerStyle: s`pb-24` // Padding for navbar
-  } : { style: s`flex-1` };
-  
+
+  const contentProps = scrollEnabled
+    ? {
+        showsVerticalScrollIndicator: false,
+        contentContainerStyle: s`pb-28`,
+        onScrollBeginDrag: handleScrollBegin,
+        onScrollEndDrag: handleScrollEnd,
+        scrollEventThrottle: 16,
+      }
+    : { style: s`flex-1` };
+
   return (
     <SafeAreaView style={s`flex-1 ${backgroundColor}`}>
-      <ContentWrapper {...contentProps}>
-        {children}
-      </ContentWrapper>
-      
+      <ContentWrapper {...contentProps}>{children}</ContentWrapper>
+
       {showNavbar && (
-        <Navbar 
-          activePage={activePage}
-          onNavigate={handleNavbarPress}
-          navItems={getNavItems()}
-        />
+        <Animated.View
+          style={{
+            position: 'absolute',
+            bottom: 16,
+            left: 0,
+            right: 0,
+            opacity: navbarAnim,
+            transform: [
+              {
+                translateY: navbarAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [80, 0],
+                }),
+              },
+            ],
+          }}
+        >
+          <Navbar
+            activePage={activePage}
+            onNavigate={handleNavbarPress}
+            navItems={getNavItems()}
+          />
+        </Animated.View>
       )}
     </SafeAreaView>
   );

@@ -16,6 +16,7 @@ import { RootStackParamList } from './MainStack';
 import LinearGradient from 'react-native-linear-gradient';
 import {getUserProfile} from '../utils/apicall';
 import EncryptedStorage from 'react-native-encrypted-storage';
+import { WithNavbar } from '../components/WithNavbar';
 
 type NavProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -115,6 +116,7 @@ export default function HomePage() {
   };
 
   return (
+    <WithNavbar>
     <View style={s`flex-1 bg-gray-50`}>
       <StatusBar backgroundColor="#2C4A6B" barStyle="light-content" />
       
@@ -275,5 +277,6 @@ export default function HomePage() {
         </View>
       </ScrollView>
     </View>
+    </WithNavbar>
   );
 }
