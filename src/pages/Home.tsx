@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   View, 
   Text, 
@@ -14,6 +14,8 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import LinearGradient from 'react-native-linear-gradient';
+import {getUserProfile} from '../utils/apicall';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 type NavProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -23,12 +25,33 @@ const { width } = Dimensions.get('window');
 
 export default function HomePage() {
   const navigation = useNavigation<NavProp>();
-  const [balance] = useState(9000);
+  const [balance, setBalance] = useState(9000);
   const [activePage, setActivePage] = useState('Home');
-  const [userName] = useState('Shubham Yadav');
+  const [userName, setUsername] = useState('Shubham Yadav');
   const [cardNumber] = useState('2007 0119 3958');
   const [expiryDate] = useState('05 / 25');
+  const [token, setToken] = useState<string | undefined>(undefined);
+  useEffect(() => {
+  const fetchData = async () => {
+    try {
+      const token1 = await EncryptedStorage.getItem('authToken');
+      if (!token1) {
+    throw new Error('Auth token not found');
+  }
 
+  setToken(token1);
+
+  const response = await getUserProfile(token1);
+  setUsername(response.data.data.name);
+  setBalance(response.data.data.balance);
+
+    } catch (error) {
+      console.log('API error:', error);
+    }
+  };
+
+  fetchData();
+}, []);
   const handleNavigate = (pageId: string) => {
     setActivePage(pageId);
     switch (pageId) {
