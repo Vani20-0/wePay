@@ -4,6 +4,7 @@ import {
   ScrollView,
   View,
   Animated,
+  Pressable,
 } from 'react-native';
 import { Navbar } from './navbar';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -25,7 +26,7 @@ type NavigationType = NativeStackNavigationProp<RootStackParamList>;
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: 'home-outline', activeIcon: 'home', screen: 'Home' as keyof RootStackParamList },
-  { id: 'stats', label: 'Payments', icon: 'cash-multiple', activeIcon: 'cash-multiple', screen: 'Stats' as keyof RootStackParamList },
+  { id: 'stats', label: 'Statement', icon: 'cash-multiple', activeIcon: 'cash-multiple', screen: 'Statement' as keyof RootStackParamList },
   { id: 'cards', label: 'Cards', icon: 'wallet-outline', activeIcon: 'wallet', screen: 'Cards' as keyof RootStackParamList },
   { id: 'settings', label: 'Profile', icon: 'account-outline', activeIcon: 'account-outline', screen: 'Profile' as keyof RootStackParamList },
 ];
@@ -40,20 +41,15 @@ export function WithNavbar({
   const navigation = useNavigation<NavigationType>();
   const route = useRoute();
 
-  /* ---------------- Active Page Logic ---------------- */
   const getActivePage = () => {
     const match = NAV_ITEMS.find(i => i.screen === route.name);
     if (match) return match.id;
 
     switch (route.name) {
-      case 'Profile':
-        return 'settings';
-      case 'Stats':
-        return 'stats';
-      case 'Cards':
-        return 'cards';
-      default:
-        return 'home';
+      case 'Profile': return 'settings';
+      case 'Stats': return 'stats';
+      case 'Cards': return 'cards';
+      default: return 'home';
     }
   };
 
@@ -65,18 +61,13 @@ export function WithNavbar({
 
   const handleNavbarPress = (pageId: string) => {
     if (pageId === activePage) return;
-
     if (customNavbarActions[pageId]) {
       customNavbarActions[pageId]();
       return;
     }
-
     const target = NAV_ITEMS.find(i => i.id === pageId);
     if (!target) return;
-
-    if (route.name !== target.screen) {
-      navigation.navigate(target.screen);
-    }
+    if (route.name !== target.screen) navigation.navigate(target.screen);
   };
 
   const getNavItems = () =>
@@ -91,10 +82,8 @@ export function WithNavbar({
   const hideTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navbarAnim = useRef(new Animated.Value(1)).current;
 
-  // Flag to skip first auto-hide until user scrolls
-  const firstLoad = useRef(true);
+  const firstTouch = useRef(true);
 
-  // Animate navbar whenever visibility changes
   useEffect(() => {
     Animated.timing(navbarAnim, {
       toValue: navbarVisible ? 1 : 0,
@@ -103,47 +92,35 @@ export function WithNavbar({
     }).start();
   }, [navbarVisible]);
 
-  // Scroll handlers
-  const handleScrollBegin = () => {
+  const handleTouchStart = () => {
     if (hideTimeout.current) clearTimeout(hideTimeout.current);
 
-    // First interaction happened
-    if (firstLoad.current) firstLoad.current = false;
+    if (firstTouch.current) firstTouch.current = false;
 
     setNavbarVisible(true);
-  };
-
-  const handleScrollEnd = () => {
-    // Do not hide if still on first load (no scroll yet)
-    if (firstLoad.current) return;
 
     hideTimeout.current = setTimeout(() => {
       setNavbarVisible(false);
-    }, 2800); // hide after 2.8s of inactivity
+    }, 2800); // hide after 2.8s
   };
 
-  /* ---------------- Layout ---------------- */
   const ContentWrapper = scrollEnabled ? ScrollView : View;
-
   const contentProps = scrollEnabled
-    ? {
-        showsVerticalScrollIndicator: false,
-        contentContainerStyle: s`pb-28`,
-        onScrollBeginDrag: handleScrollBegin,
-        onScrollEndDrag: handleScrollEnd,
-        scrollEventThrottle: 16,
-      }
+    ? { showsVerticalScrollIndicator: false, contentContainerStyle: s`pb-28` }
     : { style: s`flex-1` };
 
   return (
     <SafeAreaView style={s`flex-1 ${backgroundColor}`}>
-      <ContentWrapper {...contentProps}>{children}</ContentWrapper>
+      {/* Detect touches anywhere */}
+      <Pressable style={s`flex-1`} onPress={handleTouchStart}>
+        <ContentWrapper {...contentProps}>{children}</ContentWrapper>
+      </Pressable>
 
       {showNavbar && (
         <Animated.View
           style={{
             position: 'absolute',
-            bottom: 16,
+            bottom: 0,
             left: 0,
             right: 0,
             opacity: navbarAnim,

@@ -122,7 +122,7 @@ export default function HomePage() {
       
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header Section */}
-        <View style={s`bg-[#2C4A6B] pt-12 pb-20 px-6`}>
+        <View style={s`bg-[#2C4A6B] pt-6 pb-20 px-6`}>
           <View style={s`flex-row items-center justify-between mb-8`}>
             <View>
               <Text style={s`text-white text-sm opacity-90`}>{getGreeting()},</Text>

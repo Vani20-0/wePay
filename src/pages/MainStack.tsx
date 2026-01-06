@@ -16,6 +16,7 @@ import OTP from './OTP';
 import Login from './Login';
 import { ProfileProvider } from '../services/ProfileContext'; 
 import Security from './ProfileSub/Security';
+import Statement from './Statement';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -31,6 +32,7 @@ export type RootStackParamList = {
   KYC:undefined;
   Login:{token: string};
   Security:undefined;
+  Statement:undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -104,6 +106,11 @@ export default function MainStack() {
           <Stack.Screen
             name="Security"
             component={Security}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Statement"
+            component={Statement}
             options={{headerShown: false}}
           />
         </Stack.Navigator>
