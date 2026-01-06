@@ -107,9 +107,10 @@ export default function Statement() {
   };
 
   return (
-    <WithNavbar>
+    <WithNavbar scrollEnabled={false}>
     <SafeAreaView style={s`flex-1 bg-gray-50`}>
       {/* Header */}
+      <ScrollView>
       <View style={s`bg-[#2C4A6B] pb-28 pt-4 rounded-b-2xl`}>
         <View style={s`flex-row items-center justify-between px-4 mb-6`}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -129,12 +130,12 @@ export default function Statement() {
         </View>
 
         {/* Balance Card */}
-        <View style={s`mx-4 bg-[#2f4663] rounded-xl p-4 border border-white/20`}>
-          <Text style={s`text-white text-xs font-medium mb-1`}>Balance</Text>
+        <View style={s`mx-4 bg-white rounded-xl p-4 border border-white/20`}>
+          <Text style={s`text-[#2f4663] text-xs font-medium mb-1`}>Balance</Text>
           <View style={s`flex-row items-center justify-between`}>
             <View style={s`flex-row items-center`}>
-              <Ionicons name="wallet-outline" size={24} color="#fff" style={s`mr-2`} />
-              <Text style={s`text-white text-2xl font-bold`}>
+              <Ionicons name="wallet-outline" size={24} color="#2f4663" style={s`mr-2`} />
+              <Text style={s`text-[#2f4663] text-2xl font-bold`}>
                 {showBalance ? balanceAmount : 'XXXX'}
               </Text>
             </View>
@@ -142,7 +143,7 @@ export default function Statement() {
               <Ionicons
                 name={showBalance ? 'eye-off-outline' : 'eye-outline'}
                 size={24}
-                color="#fff"
+                color="#2f4663"
               />
             </TouchableOpacity>
           </View>
@@ -150,7 +151,7 @@ export default function Statement() {
       </View>
 
       {/* Period Filter */}
-      <View style={s`px-4 -mt-23 mb-4`}>
+      <View style={s`px-4 -mt-16 mb-4`}>
         <View style={s`bg-white rounded-xl p-2 flex-row shadow-md`}>
           {['7 days', '14 days', '30 days'].map((period) => (
             <TouchableOpacity
@@ -186,6 +187,7 @@ export default function Statement() {
         ))}
         <View style={s`h-4`} />
       </ScrollView>
+    </ScrollView>
     </SafeAreaView>
     </WithNavbar>
   );
