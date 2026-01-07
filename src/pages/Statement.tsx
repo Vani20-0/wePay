@@ -28,13 +28,13 @@ const StatementCard = ({ merchant, amount, date, balance, isPositive }) => (
         </View>
       </View>
       <Text style={s`${isPositive ? 'text-green-600' : 'text-red-600'} font-bold text-lg`}>
-        {isPositive ? '+' : '-'} ₹{amount}
+        {isPositive ? '+' : '-'} रु{amount}
       </Text>
     </View>
 
     <View style={s`mt-3 pt-3 border-t border-gray-100`}>
       <Text style={s`text-gray-500 text-xs`}>
-        BALANCE: <Text style={s`text-gray-700 font-semibold`}>₹{balance}</Text>
+        BALANCE: <Text style={s`text-gray-700 font-semibold`}>रु {balance}</Text>
       </Text>
     </View>
   </View>
@@ -45,7 +45,7 @@ export default function Statement() {
   const [selectedPeriod, setSelectedPeriod] = useState('7 days');
   const [showBalance, setShowBalance] = useState(true);
 
-  const balanceAmount = '₹2,980';
+  const balanceAmount = 'रु2,980';
 
   const today = new Date();
 

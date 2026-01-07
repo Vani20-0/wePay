@@ -125,18 +125,17 @@ const Security = () => {
               <RNSwitch
                 value={biometricLogin}
                 onValueChange={setBiometricLogin}
-                circleSize={26}
-                barHeight={32} // same as circle size
+                circleSize={25}
+                barHeight={30}
                 backgroundActive="#1cc29f"
                 backgroundInactive="#d1d5db"
                 circleBorderWidth={0}
+                switchWidthMultiplier={2.4}
                 circleActiveColor="#ffffff"
                 circleInActiveColor="#ffffff"
                 changeValueImmediately
-                switchLeftPx={0}
-                switchRightPx={0}
                 renderInsideCircle={() => null}
-                activeText=""
+                activeText="" // Add this
                 inActiveText=""
               />
             </View>
@@ -161,11 +160,12 @@ const Security = () => {
               <RNSwitch
                 value={biometricTransaction}
                 onValueChange={setBiometricTransaction}
-                circleSize={26}
-                barHeight={32}
+                circleSize={25}
+                barHeight={30}
                 backgroundActive="#1cc29f"
                 backgroundInactive="#d1d5db"
                 circleBorderWidth={0}
+                switchWidthMultiplier={2.4}
                 circleActiveColor="#ffffff"
                 circleInActiveColor="#ffffff"
                 changeValueImmediately

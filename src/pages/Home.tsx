@@ -105,7 +105,7 @@ export default function HomePage() {
     { id: 1, name: 'Send Money', icon: 'north', color: '#1CC29F' },
     { id: 2, name: 'Load Money', icon: 'south', color: '#1CC29F' },
     { id: 3, name: 'Bank Transfer', icon: 'account-balance', color: '#1CC29F' },
-    { id: 4, name: 'Topup', icon: 'smartphone', color: '#1CC29F' }
+    { id: 4, name: 'Offline Balance', icon: 'money-off', color: '#1CC29F' }
   ];
 
   const getGreeting = () => {
@@ -184,7 +184,7 @@ export default function HomePage() {
               {/* Balance Section */}
               <View style={s`mt-0 mb-4`}>
                 <Text style={s`text-white text-sm opacity-80`}>Total Balance</Text>
-                <Text style={s`text-white text-3xl font-bold mt-1`}>₹{balance.toLocaleString()}</Text>
+                <Text style={s`text-white text-3xl font-bold mt-1`}>रु{balance.toLocaleString()}</Text>
               </View>
 
               {/* WEPAY Logo */}
@@ -248,7 +248,7 @@ export default function HomePage() {
                     </View>
                   </View>
                   <Text style={s`font-bold text-base ${transaction.isCredit ? 'text-[#1CC29F]' : 'text-red-500'}`}>
-                    {transaction.isCredit ? '+' : '-'}₹{transaction.amount.toLocaleString()}
+                    {transaction.isCredit ? '+' : '-'}रु{transaction.amount.toLocaleString()}
                   </Text>
                 </TouchableOpacity>
                 {index < transactions.length - 1 && (
