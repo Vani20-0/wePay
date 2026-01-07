@@ -43,7 +43,7 @@ const StatementCard = ({ merchant, amount, date, balance, isPositive }) => (
 export default function Statement() {
   const navigation = useNavigation<NavProp>();
   const [selectedPeriod, setSelectedPeriod] = useState('7 days');
-  const [showBalance, setShowBalance] = useState(true);
+  const [showBalance, setShowBalance] = useState(false);
 
   const balanceAmount = 'रु2,980';
 

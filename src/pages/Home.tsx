@@ -170,7 +170,7 @@ export default function HomePage() {
                 </TouchableOpacity>
               </View>
 
-              
+      
 
               {/* Card Number */}
               <Text style={s`text-white text-xl font-semibold tracking-widest mb-4`}>
@@ -206,7 +206,7 @@ export default function HomePage() {
                 <TouchableOpacity 
                   key={action.id}
                   style={s`items-center flex-1`}
-                  onPress={() => console.log(action.name)}
+                  onPress={() => navigation.navigate('OfflineBalance')}
                 >
                   <View style={s`w-14 h-14 bg-[#E8F9F5] rounded-2xl items-center justify-center mb-2`}>
                     <Ionicons name={action.icon} size={26} color={action.color} />
