@@ -15,7 +15,7 @@ const port = process.env.port || 5000;
 
 app.use(
   cors({
-    origin: 'http://localhost:5173', // or "*" for testing
+    origin: 'http://localhost:5173',
     credentials: true,
   }),
 );
