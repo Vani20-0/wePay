@@ -19,12 +19,13 @@ import ReactNativeBiometrics from 'react-native-biometrics';
 import { RootStackParamList } from './MainStack';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'OfflineBalance'>;
-
+const MAX_BIOMETRIC_ATTEMPTS = 3;
 export default function OfflineBalance() {
   const navigation = useNavigation<NavProp>();
   const [mpin, setMpin] = useState('');
   const [showMpinModal, setShowMpinModal] = useState(false);
   const [offlineBalance, setOfflineBalance] = useState(0);
+  const [biometricFails, setBiometricFails] = useState(0);
   const [offlineAmount, setOfflineAmount] = useState('');
   const [balance] = useState(9000);
   const [userName] = useState('Shubham Yadav');
@@ -64,41 +65,64 @@ export default function OfflineBalance() {
     }
   }, [showMpinModal]);
 
-  const handleLoadMoney = async () => {
-    if (!loadAmount || loadAmount <= 0) return;
+const handleLoadMoney = async () => {
+  if (!loadAmount || loadAmount <= 0) return;
 
-    const rnBiometrics = new ReactNativeBiometrics();
+  // If already failed too many times → MPIN
+  if (biometricFails >= MAX_BIOMETRIC_ATTEMPTS) {
+    setShowMpinModal(true);
+    return;
+  }
 
-    try {
-      const { available } = await rnBiometrics.isSensorAvailable();
-      if (available) {
-        const { success } = await rnBiometrics.simplePrompt({
-          promptMessage: 'Confirm your fingerprint to load money',
-        });
-        if (success) {
-          setOfflineBalance(prev => prev + loadAmount);
-          setOfflineAmount('');
-        } else {
-          Alert.alert('Authentication Failed', 'Fingerprint not recognized.');
-        }
-      } else {
-        setShowMpinModal(true);
-      }
-    } catch (error) {
+  const rnBiometrics = new ReactNativeBiometrics();
+
+  try {
+    const { available } = await rnBiometrics.isSensorAvailable();
+
+    if (!available) {
       setShowMpinModal(true);
+      return;
     }
-  };
 
-  const handleMpinSubmit = () => {
-    if (mpin.length === 4) {
+    const { success } = await rnBiometrics.simplePrompt({
+      promptMessage: 'Confirm your fingerprint to load money',
+    });
+
+    if (success) {
+      setBiometricFails(0);
       setOfflineBalance(prev => prev + loadAmount);
       setOfflineAmount('');
-      setMpin('');
-      setShowMpinModal(false);
     } else {
-      Alert.alert('Invalid MPIN', 'Please enter a valid 4-digit MPIN');
+      setBiometricFails(prev => prev + 1);
+
+      if (biometricFails + 1 >= MAX_BIOMETRIC_ATTEMPTS) {
+        setShowMpinModal(true);
+      } else {
+        Alert.alert(
+          'Authentication Failed',
+          `Fingerprint not recognized (${biometricFails + 1}/${MAX_BIOMETRIC_ATTEMPTS})`
+        );
+      }
     }
-  };
+  } catch (error) {
+    // Any error → fallback to MPIN
+    setShowMpinModal(true);
+  }
+};
+
+
+const handleMpinSubmit = () => {
+  if (mpin.length !== 4) {
+    Alert.alert('Invalid MPIN', 'Please enter a valid 4-digit MPIN');
+    return;
+  }
+  setBiometricFails(0);
+
+  setOfflineBalance(prev => prev + loadAmount);
+  setOfflineAmount('');
+  setMpin('');
+  setShowMpinModal(false);
+};
 
   const translateY = slideAnim.interpolate({
     inputRange: [0, 1],

@@ -57,15 +57,14 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({ children }) =>
     fetchProfile();
   }, []);
 
-  return (
-    <ProfileContext.Provider value={{
+  return(
+  <ProfileContext.Provider value={{
       profile,
       loading,
       error,
       fetchProfile,
       updateProfile,
-      refreshProfile: fetchProfile
-    }}>
+      refreshProfile:fetchProfile}}>
       {children}
     </ProfileContext.Provider>
   );
