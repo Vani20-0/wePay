@@ -76,5 +76,33 @@ const createUserProfile = async (req, res) => {
   }
 };
 
+const getUserProfile = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+    console.log(uid)
+    if (!uid) {
+      return res.status(400).json({
+        status: 'fail',
+        message: 'User ID (uid) is required.',
+      });
+    }
 
-module.exports = {createUserProfile};
+    const userProfile = await UserProfile.findOne({uid});
+
+    if (!userProfile) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'User profile not found.',
+      });
+    }
+
+    res.status(200).json({
+      status: 'success',
+      data: userProfile,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+module.exports = {createUserProfile, getUserProfile};

@@ -3,7 +3,7 @@ import {API_URL} from '../config';
 const api = axios.create({
       baseURL: `${API_URL}/api/`,
       headers: {
-      'ngrok-skip-browser-warning': 'true',
+      // 'ngrok-skip-browser-warning': 'true',
       'Content-Type': 'application/json',
   }
 });
@@ -43,4 +43,15 @@ export const login = (identifier: string, password: string) => {
     identifier,
     password,
   });
+};
+export const getUserProfile = (token: string) => {
+  return api.get(
+    'profile/get-profile',
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
 };

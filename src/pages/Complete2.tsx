@@ -17,7 +17,7 @@ type WelcomeNavProp = NativeStackNavigationProp<
   'Complete2'
 >;
 
-export default function Welcome() {
+export default function Complete2() {
   const navigation = useNavigation<WelcomeNavProp>();
   return (
     <SafeAreaView style={s`flex-1 bg-white`}>
@@ -65,7 +65,7 @@ export default function Welcome() {
           <TouchableOpacity
             activeOpacity={0.85}
             style={s`bg-[#17B897] rounded-xl py-4`}
-            onPress={() => navigation.navigate('PersonalDetails')}
+            onPress={() => navigation.navigate('KYC')}
           >
             <Text style={s`text-white text-center text-lg font-semibold`}>
               Continue
