@@ -14,12 +14,13 @@ import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import LinearGradient from 'react-native-linear-gradient';
-import Ionicons from 'react-native-vector-icons/Ionicons';
+import Ionicons from 'react-native-vector-icons/MaterialIcons';
+import Ionicon from 'react-native-vector-icons/Ionicons'
 import ReactNativeBiometrics from 'react-native-biometrics';
 import { RootStackParamList } from './MainStack';
 
 type NavProp = NativeStackNavigationProp<RootStackParamList, 'OfflineBalance'>;
-const MAX_BIOMETRIC_ATTEMPTS = 3;
+const MAX_BIOMETRIC_ATTEMPTS = 1;
 export default function OfflineBalance() {
   const navigation = useNavigation<NavProp>();
   const [mpin, setMpin] = useState('');
@@ -200,7 +201,7 @@ const handleMpinSubmit = () => {
         {/* Offline Balance */}
         <View style={s`px-6 mt-8`}>
           <View
-            style={s`bg-gray-50 rounded-xl px-5 py-4 border border-gray-100 flex-row items-center justify-between`}
+            style={s`bg-gray-100 rounded-xl px-5 py-4 border shadow-md border-gray-100 flex-row items-center justify-between`}
           >
             <View>
               <Text style={s`text-gray-500 text-sm`}>Offline Balance</Text>
@@ -210,7 +211,7 @@ const handleMpinSubmit = () => {
             </View>
 
             <TouchableOpacity onPress={() => setShowBalance(!showBalance)}>
-              <Ionicons
+              <Ionicon
                 name={showBalance ? 'eye-off-outline' : 'eye-outline'}
                 size={24}
                 color="#2f4663"
@@ -278,7 +279,7 @@ const handleMpinSubmit = () => {
                 {/* Icon and Title */}
                 <View style={s`items-center mb-6`}>
                   <View style={s`bg-[#17B897] bg-opacity-10 p-4 rounded-full mb-3`}>
-                    <Ionicons name="lock-closed" size={28} color="#17B897" />
+                    <Ionicon name="lock-closed" size={28} color="#17B897" />
                   </View>
                   <Text style={s`text-xl font-bold text-gray-800 mb-1`}>
                     Enter MPIN
@@ -305,7 +306,7 @@ const handleMpinSubmit = () => {
                       style={s`ml-3 bg-[#17B897] bg-opacity-10 p-2.5 rounded-xl`}
                       onPress={() => setShowMPIN(!showMPIN)}
                     >
-                      <Ionicons name={showMPIN ? 'eye-off-outline' : 'eye-outline'} size={18} color="#17B897" />
+                      <Ionicon name={showMPIN ? 'eye-off-outline' : 'eye-outline'} size={18} color="#17B897" />
                     </TouchableOpacity>
                   </View>
                 </View>
