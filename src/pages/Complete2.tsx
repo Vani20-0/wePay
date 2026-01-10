@@ -65,7 +65,7 @@ export default function Complete2() {
           <TouchableOpacity
             activeOpacity={0.85}
             style={s`bg-[#17B897] rounded-xl py-4`}
-            onPress={() => navigation.navigate('KYC')}
+            onPress={() => navigation.navigate('KYCIntro')}
           >
             <Text style={s`text-white text-center text-lg font-semibold`}>
               Continue

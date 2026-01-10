@@ -10,7 +10,6 @@ import Home from './Home';
 import Complete1 from './Complete1';
 import Complete2 from './Complete2';
 import Complete3 from './Complete3';
-import KYC from './KYC';
 import PersonalDetails from './PersonalDetails';
 import OTP from './OTP';
 import Login from './Login';
@@ -18,6 +17,9 @@ import { ProfileProvider } from '../services/ProfileContext';
 import Security from './ProfileSub/Security';
 import Statement from './Statement';
 import OfflineBalance from './OfflineBalance';
+import QRCode from './QRCode';
+import KYCIntro from './KYCIntro';
+import KYCCamera from './KYCCamera';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -30,11 +32,13 @@ export type RootStackParamList = {
   Complete1:undefined;
   Complete2:undefined;
   Complete3:undefined;
-  KYC:undefined;
+  KYCIntro:undefined;
+  KYCCamera:undefined;
   Login:{token: string};
   Security:undefined;
   Statement:undefined;
   OfflineBalance:undefined;
+  QRCode:undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -44,7 +48,7 @@ export default function MainStack() {
   return (
     <ProfileProvider> {/* Wrap everything with ProfileProvider */}
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="SplashScreen">
+        <Stack.Navigator initialRouteName="Complete2">
           <Stack.Screen
             name="SplashScreen"
             component={SplashScreen}
@@ -96,8 +100,8 @@ export default function MainStack() {
             options={{headerShown: false}}
           />
           <Stack.Screen
-            name="KYC"
-            component={KYC}
+            name="KYCIntro"
+            component={KYCIntro}
             options={{headerShown: false}}
           />
           <Stack.Screen
@@ -118,6 +122,16 @@ export default function MainStack() {
           <Stack.Screen
             name="OfflineBalance"
             component={OfflineBalance}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="QRCode"
+            component={QRCode}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="KYCCamera"
+            component={KYCCamera}
             options={{headerShown: false}}
           />
         </Stack.Navigator>

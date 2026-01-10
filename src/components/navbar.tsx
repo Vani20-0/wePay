@@ -19,7 +19,7 @@ export function Navbar({ activePage, onNavigate, navItems, onScanPress }) {
   return (
     <View
       style={[
-        s`absolute bottom-2`,
+        s`absolute bottom-3`,
         {
           left: '50%',
           transform: [{ translateX: -navWidth / 2 }],
@@ -68,7 +68,7 @@ export function Navbar({ activePage, onNavigate, navItems, onScanPress }) {
           ))}
 
           {/* Spacer for cutout */}
-          <View style={{ width: CUTOUT_RADIUS * 2 + 16 }} />
+          <View style={{ width: CUTOUT_RADIUS * 2  }} />
 
           {navItems.slice(2).map((item) => (
             <TouchableOpacity

@@ -19,7 +19,7 @@ type NavProp = NativeStackNavigationProp<
   RootStackParamList,
   'QRCode'
 >;
-export default function(){
+export default function QRCode(){
     const naivgation = useNavigation<NavProp>();
     return(
     <View style={s`bg-pink`}>

@@ -134,13 +134,14 @@ const handleMpinSubmit = () => {
     <View style={s`flex-1 bg-white`}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
-        <View style={s`bg-[#2C4A6B] px-6 py-5 flex-row items-center`}>
+        <View style={s`bg-[#2C4A6B] px-6 py-5 flex-row items-center justify-between`}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={24} color="white" />
+            <Ionicons name="arrow-back" size={30} color="white" />
           </TouchableOpacity>
-          <Text style={s`text-white text-xl font-semibold ml-4`}>
+          <Text style={s`text-white text-xl font-semibold ml-4 `}>
             Offline Load Money
           </Text>
+          <View style={s`w-9`} />
         </View>
 
         {/* Card */}
