@@ -6,6 +6,7 @@ const bcrypt = require("bcryptjs");
 dotenv.config({path: "../.env"});
 
 const login = async (req, res) => {
+  console.log(req.body)
   try {
     const { identifier, password } = req.body;
 
@@ -97,4 +98,69 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { login};
+const loginbiometric = async (req, res) => {
+  console.log(req.body);
+  try {
+    const { identifier } = req.body;
+
+    if (!identifier) {
+      return res.status(400).json({
+       success: false,
+        message: "UID is required",
+      });
+    }
+
+    const record = await usermodel.findOne({uid:identifier}).lean();
+    if (!record) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    //Check phone verification for phone login only
+    if (!record.phone_verified) {
+      return res.status(403).json({
+        success: false,
+        message: "Phone number not verified",
+     });
+   }
+
+    //Fetch user profile
+    const profile=await userProfile.findOne({uid:record.uid}).lean();
+    if(!profile){
+      return res.status(404).json({
+        success: false,
+        message: 'User profile not found',
+      });
+    }
+
+    //Generate token
+    const token = generateToken({
+      uid: record.uid,
+      phone_number: record.phone_number,
+      email: profile.email,
+    });
+    
+    //Success response
+    return res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      token: token,
+      user:
+       { userId: record.uid,
+         phone_number: record.phone_number,
+         name: profile.name,
+         email: profile.email,
+        },
+      redirect:'home'
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { login, loginbiometric};

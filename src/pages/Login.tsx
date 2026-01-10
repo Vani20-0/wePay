@@ -14,7 +14,7 @@ import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
-import { login } from '../utils/apicall';
+import { login, loginbiometric } from '../utils/apicall';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ReactNativeBiometrics, { BiometryTypes } from 'react-native-biometrics';
@@ -82,47 +82,84 @@ export default function Login() {
     }
   };
 
-  const showBiometricModal = () => {
-    // Reset modal state
-    setFingerBgColor('#E0F5F2');
-    setFingerText(`Confirm your ${biometryType}`);
-    setBiometricModalVisible(true);
+ const showBiometricModal = () => {
+  // Reset modal state
+  setFingerBgColor('#E0F5F2');
+  setFingerText(`Confirm your ${biometryType}`);
+  setBiometricModalVisible(true);
 
-    // 1. Start the UI animation
-    Animated.timing(slideAnim, {
-      toValue: 1,
-      duration: 300,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: true,
-    }).start(async () => {
-      // 2. Trigger native prompt ONLY after UI animation completes
-      try {
-        const { success } = await rnBiometrics.simplePrompt({
-          promptMessage: `Authenticate with ${biometryType}`,
-        });
+  // 1. Start the UI animation
+  Animated.timing(slideAnim, {
+    toValue: 1,
+    duration: 300,
+    easing: Easing.out(Easing.ease),
+    useNativeDriver: true,
+  }).start(async () => {
+    // 2. Trigger native prompt ONLY after UI animation completes
+    try {
+      const { success } = await rnBiometrics.simplePrompt({
+        promptMessage: `Authenticate with ${biometryType}`,
+      });
 
-        if (success) {
-          const storedUser = await EncryptedStorage.getItem('user');
-          if (storedUser) {
-            setFingerBgColor('#17B897');
-            setFingerText('Success!');
-            setTimeout(() => {
-              closeBiometricModal(() => {
-                navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-              });
-            }, 600);
-          } else {
-            handleBiometricError('No previous login found');
-          }
-        } else {
-          // User cancelled or authentication failed
-          closeBiometricModal();
-        }
-      } catch (error) {
-        handleBiometricError('Authentication Error');
+      if (!success) {
+        closeBiometricModal();
+        return;
       }
-    });
-  };
+
+      const storedUser = await EncryptedStorage.getItem("user");
+
+      if (!storedUser) {
+        handleBiometricError("No previous login found");
+        return;
+      }
+
+      const parsedUser = JSON.parse(storedUser);
+      const userId = parsedUser.userId;
+
+      console.log("User ID:", userId);
+
+      // 🔐 Backend Biometric Login
+      try {
+        const response = await loginbiometric(userId);
+        console.log("Biometric login success:", response.data);
+
+        if (!response.data.success) {
+          handleBiometricError("Biometric verification failed");
+          return;
+        }
+
+        const { token, user } = response.data;
+
+        await EncryptedStorage.setItem("authToken", token);
+        await EncryptedStorage.setItem("user", JSON.stringify(user));
+        await AsyncStorage.setItem("status", "LoginSuccess");
+
+        setFingerBgColor("#17B897");
+        setFingerText("Success!");
+
+        setTimeout(() => {
+          closeBiometricModal(() => {
+            navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+          });
+        }, 600);
+
+      } catch (apiError: any) {
+        console.error("Biometric API Error:", apiError);
+
+        if (apiError.response) {
+          handleBiometricError(apiError.response.data?.message || "Server rejected biometric login");
+        } else {
+          handleBiometricError("Network error. Please try again.");
+        }
+      }
+
+    } catch (error) {
+      console.error("Biometric Prompt Error:", error);
+      handleBiometricError("Authentication Error");
+    }
+  });
+};
+
 
   const handleBiometricError = (msg: string) => {
     setFingerBgColor('#F87171');

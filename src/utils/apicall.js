@@ -44,6 +44,13 @@ export const login = (identifier: string, password: string) => {
     password,
   });
 };
+
+export const loginbiometric = (identifier: string) => {
+  return api.post('login/biometric', {
+    identifier,
+  });
+};
+
 export const getUserProfile = (token: string) => {
   return api.get(
     'profile/get-profile',
