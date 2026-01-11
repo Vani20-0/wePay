@@ -196,7 +196,7 @@ export default function ProfilePage() {
             <View style={s`bg-white rounded-2xl shadow-sm overflow-hidden`}>
               <TouchableOpacity 
                 style={s`flex-row items-center justify-between p-4`}
-                onPress={() => console.log('Navigate to Personal Info')}
+                onPress={() => navigation.navigate('Personalinfo')}
               >
                 <View style={s`flex-row items-center gap-4`}>
                   <View style={s`w-12 h-12 bg-gray-100 rounded-full items-center justify-center`}>

@@ -19,6 +19,7 @@ import { ProfileProvider } from '../services/ProfileContext';
 import Security from './ProfileSub/Security';
 import Statement from './Statement';
 import OfflineBalance from './OfflineBalance';
+import Personalinfo from './ProfileSub/Personalinfo';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -37,6 +38,7 @@ export type RootStackParamList = {
   Statement:undefined;
   OfflineBalance:undefined;
   ForgotPassword:undefined;
+  Personalinfo:undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -125,6 +127,11 @@ export default function MainStack() {
           <Stack.Screen
             name="OfflineBalance"
             component={OfflineBalance}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Personalinfo"
+            component={Personalinfo}
             options={{headerShown: false}}
           />
         </Stack.Navigator>
