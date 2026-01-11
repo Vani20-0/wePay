@@ -16,6 +16,9 @@ import OTP from './OTP';
 import Login from './Login';
 import ForgotPassword from './ForgotPassword';
 import { ProfileProvider } from '../services/ProfileContext'; 
+import Security from './ProfileSub/Security';
+import Statement from './Statement';
+import OfflineBalance from './OfflineBalance';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -30,6 +33,9 @@ export type RootStackParamList = {
   Complete3:undefined;
   KYC:undefined;
   Login:{token: string};
+  Security:undefined;
+  Statement:undefined;
+  OfflineBalance:undefined;
   ForgotPassword:undefined;
 };
 
@@ -104,6 +110,21 @@ export default function MainStack() {
           <Stack.Screen
             name="ForgotPassword"
             component={ForgotPassword}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Security"
+            component={Security}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="Statement"
+            component={Statement}
+            options={{headerShown: false}}
+          />
+          <Stack.Screen
+            name="OfflineBalance"
+            component={OfflineBalance}
             options={{headerShown: false}}
           />
         </Stack.Navigator>
