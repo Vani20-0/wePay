@@ -156,6 +156,154 @@ export default function Login() {
     }
   };
 
+
+  // Modal states
+  const [biometricModalVisible, setBiometricModalVisible] = useState(false);
+  const [fingerBgColor, setFingerBgColor] = useState('#E0F5F2'); 
+  const [fingerText, setFingerText] = useState('Confirm your fingerprint');
+  const slideAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    checkBiometrics();
+  }, []);
+
+  const checkBiometrics = async () => {
+    try {
+      const { available, biometryType } = await rnBiometrics.isSensorAvailable();
+      if (available) {
+        setIsBiometricAvailable(true);
+        if (biometryType === BiometryTypes.FaceID) setBiometryType('Face ID');
+        else if (biometryType === BiometryTypes.TouchID) setBiometryType('Touch ID');
+        else setBiometryType('Fingerprint');
+      }
+    } catch (error) {
+      console.log('Biometric check error:', error);
+    }
+  };
+
+  const isFormValid = () => password && (loginMethod === 'email' ? email : phone);
+
+  const handleLogin = async () => {
+    try {
+      const identifier = loginMethod === 'email' ? email : phone;
+      if (!identifier || !password) return;
+
+      const response = await login(identifier, password);
+      if (!response.data.success) return;
+
+      const { token, user, redirect } = response.data;
+      await EncryptedStorage.setItem('authToken', token);
+      await EncryptedStorage.setItem('user', JSON.stringify(user));
+      await AsyncStorage.setItem('status', 'LoginSuccess');
+
+      if (redirect === 'home') navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+ const showBiometricModal = () => {
+  // Reset modal state
+  setFingerBgColor('#E0F5F2');
+  setFingerText(`Confirm your ${biometryType}`);
+  setBiometricModalVisible(true);
+
+  // 1. Start the UI animation
+  Animated.timing(slideAnim, {
+    toValue: 1,
+    duration: 300,
+    easing: Easing.out(Easing.ease),
+    useNativeDriver: true,
+  }).start(async () => {
+    // 2. Trigger native prompt ONLY after UI animation completes
+    try {
+      const { success } = await rnBiometrics.simplePrompt({
+        promptMessage: `Authenticate with ${biometryType}`,
+      });
+
+      if (!success) {
+        closeBiometricModal();
+        return;
+      }
+
+      const storedUser = await EncryptedStorage.getItem("user");
+
+      if (!storedUser) {
+        handleBiometricError("No previous login found");
+        return;
+      }
+
+      const parsedUser = JSON.parse(storedUser);
+      const userId = parsedUser.userId;
+
+      console.log("User ID:", userId);
+
+      // 🔐 Backend Biometric Login
+      try {
+        const response = await loginbiometric(userId);
+        console.log("Biometric login success:", response.data);
+
+        if (!response.data.success) {
+          handleBiometricError("Biometric verification failed");
+          return;
+        }
+
+        const { token, user } = response.data;
+
+        await EncryptedStorage.setItem("authToken", token);
+        await EncryptedStorage.setItem("user", JSON.stringify(user));
+        await AsyncStorage.setItem("status", "LoginSuccess");
+
+        setFingerBgColor("#17B897");
+        setFingerText("Success!");
+
+        setTimeout(() => {
+          closeBiometricModal(() => {
+            navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+          });
+        }, 600);
+
+      } catch (apiError: any) {
+        console.error("Biometric API Error:", apiError);
+
+        if (apiError.response) {
+          handleBiometricError(apiError.response.data?.message || "Server rejected biometric login");
+        } else {
+          handleBiometricError("Network error. Please try again.");
+        }
+      }
+
+    } catch (error) {
+      console.error("Biometric Prompt Error:", error);
+      handleBiometricError("Authentication Error");
+    }
+  });
+};
+
+
+  const handleBiometricError = (msg: string) => {
+    setFingerBgColor('#F87171');
+    setFingerText(msg);
+    setTimeout(() => closeBiometricModal(), 1500);
+  };
+
+  const closeBiometricModal = (callback?: () => void) => {
+    Animated.timing(slideAnim, {
+      toValue: 0,
+      duration: 250,
+      easing: Easing.in(Easing.ease),
+      useNativeDriver: true,
+    }).start(() => {
+      setBiometricModalVisible(false);
+      if (callback) callback();
+    });
+  };
+
+  const modalTranslateY = slideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [600, 0], // Starts off-screen
+  });
+
   return (
     <ScrollView style={s`flex-1 bg-white`} contentContainerStyle={s`flex-grow`}>
       <View style={s`px-4 pt-5`}>
@@ -210,15 +358,28 @@ export default function Login() {
           </TouchableOpacity>
         </View>
 
-        {/* Continue */}
-        <TouchableOpacity
-          style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} rounded-lg py-3 mb-8`}
-          disabled={!isFormValid()}
-          onPress={handleLogin}
-        >
-          <Text style={s`text-white text-center font-semibold text-lg`}>
-            Continue
-          </Text>
+        {/* Action Buttons */}
+        <View style={s`flex-row mb-4`}>
+          <TouchableOpacity 
+            style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} flex-1 rounded-lg py-3 justify-center items-center mr-2`} 
+            disabled={!isFormValid()} 
+            onPress={handleLogin}
+          >
+            <Text style={s`text-white text-center font-semibold text-lg`}>Continue</Text>
+          </TouchableOpacity>
+
+          {isBiometricAvailable && (
+            <TouchableOpacity 
+              style={s`w-14 rounded-lg justify-center items-center bg-gray-50 border border-gray-200`} 
+              onPress={showBiometricModal}
+            >
+              <Ionicons name="finger-print" size={28} color="#17B897" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+          <Text style={s`text-center text-gray-600 mb-6`}>Forgot Password?</Text>
         </TouchableOpacity>
 
         {/* Custom Biometric Modal */}
