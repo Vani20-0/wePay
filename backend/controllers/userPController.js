@@ -1,75 +1,95 @@
 const UserProfile = require('../models/userProfile');
 const bcrypt = require("bcrypt");
+const crypto = require('crypto');
+const UserB = require('../models/userBlock');
+
+const generateKeyPair = () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', {
+    namedCurve: 'secp256k1', // used in Bitcoin & Ethereum
+    publicKeyEncoding: {
+      type: 'spki',
+      format: 'pem'
+    },
+    privateKeyEncoding: {
+      type: 'pkcs8',
+      format: 'pem'
+    }
+  });
+
+  return { publicKey, privateKey };
+};
+
+const generateWalletId = async (dob) => {
+  const date = new Date(dob);
+
+  const year = date.getFullYear().toString();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  let walletId;
+  let exists = true;
+
+  while (exists) {
+    const random = Math.floor(1000 + Math.random() * 9000);
+    walletId = `${year}${month}${day}${random}`;
+
+    exists = await User.exists({ walletId });
+  }
+
+  return walletId;
+};
+
 
 const createUserProfile = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      dob,
-      gender,
-      password,
-      balance
-    } = req.body;
-
+    const { name, email, dob, gender, password } = req.body;
     const uid = req.user.uid;
 
     if (!name || !email || !dob || !gender || !password) {
       return res.status(400).json({
         success: false,
-        message:
-          'Name, email, date of birth, gender, and password are required',
+        message: 'All fields are required',
       });
     }
 
-    // //Image file handling
-    // if(!req.file){
-    //   return res.status(400).json({
-    //     success: false,
-    //     message: 'Profile image is required',
-    //   });
-    // }
-
-    // const existingProfile = await UserProfile.findOne({uid});
-    // if (existingProfile) {
-    //   return res.status(409).json({
-    //     success: false,
-    //     message: 'Profile already exists for this user',
-    //   });
-    // }
-
-    // //Image URL
-    // const imageUrl = `/uploads/${req.file.filename}`;
-
-    //Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
-
-    const userProfile = new UserProfile({
+    const profile = await UserProfile.create({
       uid,
       name,
       email,
       dob: new Date(dob),
       gender,
-      //imageUrl,
       password: hashedPassword,
-      balance: balance || 0,
     });
 
-    const savedProfile = await userProfile.save();
+    const walletId = await generateWalletId(dob);
+
+    const { publicKey, privateKey } = generateKeyPair();
+
+    const privateKeyHash = crypto
+      .createHash('sha256')
+      .update(privateKey)
+      .digest('hex');
+
+    await UserB.create({
+      uid,
+      name,
+      walletId,
+      balance: 0,
+      publicKey,
+      privateKeyHash,
+    });
 
     res.status(201).json({
       success: true,
-      message: 'Profile created successfully',
-      data: {
-        profileId: savedProfile._id,
-        profile: savedProfile,
-      },
+      message: 'Profile and wallet created successfully',
+      walletId,
+      publicKey
     });
 
   } catch (error) {
     console.error(error);
-
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       message: error.message,
     });

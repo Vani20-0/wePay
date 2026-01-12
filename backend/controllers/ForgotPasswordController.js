@@ -91,7 +91,6 @@ const resetPassword = async (req, res) => {
       return res.status(400).json({ msg: "OTP expired" });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
     // Update password in UserProfile
