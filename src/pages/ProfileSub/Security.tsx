@@ -42,10 +42,8 @@ const Security = () => {
 
       <ScrollView style={s`flex-1`} contentContainerStyle={s`pb-6`}>
         {/* MPIN */}
-        <View style={s`px-5 `}>
-          <Text style={s`text-base font-semibold text-gray-800 mb-1`}>
-            MPIN
-          </Text>
+        <View style={s`px-5 mt-2`}>
+          <Text style={s`font-semibold text-gray-800 mb-1`}>MPIN</Text>
           <TouchableOpacity
             style={s`bg-gray-100 rounded-xl p-4 flex-row items-center `}
             activeOpacity={0.7}
@@ -55,10 +53,8 @@ const Security = () => {
             >
               <Ionicons name="key-outline" size={24} color="#1cc29f" />
             </View>
-            <View style={s`flex-1`}>
-              <Text style={s`text-base font-semibold text-gray-900`}>
-                Change MPIN
-              </Text>
+            <View style={s`flex-1 `}>
+              <Text style={s`font-semibold text-gray-900`}>Change MPIN</Text>
               <Text style={s`text-sm text-gray-500 mt-1`}>
                 Update your 4-digit MPIN
               </Text>
@@ -68,10 +64,8 @@ const Security = () => {
         </View>
 
         {/* Password */}
-        <View style={s`mt-3 px-5`}>
-          <Text style={s`text-base font-semibold text-gray-800 mb-1`}>
-            Password
-          </Text>
+        <View style={s`mt-4 px-5`}>
+          <Text style={s`font-semibold text-gray-800 mb-1`}>Password</Text>
           <TouchableOpacity
             style={s`bg-gray-100 rounded-xl p-4 flex-row items-center `}
             activeOpacity={0.7}
@@ -82,7 +76,7 @@ const Security = () => {
               <Ionicons name="lock-closed-outline" size={24} color="#1cc29f" />
             </View>
             <View style={s`flex-1`}>
-              <Text style={s`text-base font-semibold text-gray-900`}>
+              <Text style={s`font-semibold text-gray-900`}>
                 Change Password
               </Text>
               <Text style={s`text-sm text-gray-500 mt-1`}>
@@ -94,10 +88,8 @@ const Security = () => {
         </View>
 
         {/* Biometric */}
-        <View style={s`mt-3 px-5`}>
-          <Text style={s`text-base font-semibold text-gray-800 mb-1`}>
-            Biometric
-          </Text>
+        <View style={s`mt-4 px-5`}>
+          <Text style={s`font-semibold text-gray-800 mb-1`}>Biometric</Text>
           <View style={s`bg-gray-100 rounded-xl `}>
             {/* Biometrics for Login */}
             <View
@@ -114,7 +106,7 @@ const Security = () => {
                   />
                 </View>
                 <View style={s`flex-1`}>
-                  <Text style={s`text-base font-semibold text-gray-900`}>
+                  <Text style={s`font-semibold text-gray-900`}>
                     Biometrics for Login
                   </Text>
                   <Text style={s`text-sm text-gray-500 mt-1`}>
@@ -149,7 +141,7 @@ const Security = () => {
                   <Ionicons name="wallet-outline" size={22} color="#1cc29f" />
                 </View>
                 <View style={s`flex-1`}>
-                  <Text style={s`text-base font-semibold text-gray-900`}>
+                  <Text style={s`font-semibold text-gray-900`}>
                     Biometrics for Transaction
                   </Text>
                   <Text style={s`text-sm text-gray-500 mt-1`}>
