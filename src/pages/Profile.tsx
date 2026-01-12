@@ -47,10 +47,10 @@ export default function ProfilePage() {
   const handleKYCPress = () => {
     if (profile?.kycVerified) {
       console.log('Navigate to KYC details/status');
-      // Navigate to KYC status page
+      // TODO: Create and navigate to KYC status page
+      // navigation.navigate('KYCStatus');
     } else {
-      console.log('Navigate to KYC form');
-      // Navigate to KYC verification form
+      navigation.navigate('KYCForm');
     }
   };
 
@@ -98,13 +98,11 @@ export default function ProfilePage() {
       {/* Header with back button */}
       <View style={s`bg-[#2C4A6B] px-6 pt-6 pb-8 rounded-b-3xl`}>
         <View style={s`flex-row items-center gap-3 mb-4`}>
-          {/* <TouchableOpacity onPress={() => navigation.goBack()}> */}
           <View
             style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}
           >
             <Ionicons name="chevron-left" color="#2d4870" size={20} />
           </View>
-          {/* </TouchableOpacity> */}
           <Text style={s`text-xl font-semibold text-white`}>Profile</Text>
         </View>
 
@@ -244,7 +242,7 @@ export default function ProfilePage() {
                     size={24}
                   />
                 </View>
-                <View>
+                <View style={s`flex-1`}>
                   <View style={s`flex-row items-center gap-2`}>
                     <Text style={s`font-semibold text-gray-800`}>
                       Identity Verification

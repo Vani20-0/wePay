@@ -21,6 +21,7 @@ import Statement from './Statement';
 import OfflineBalance from './OfflineBalance';
 import Personalinfo from './ProfileSub/Personalinfo';
 import PaymentMethod from './ProfileSub/PaymentMethod';
+import KYCForm from './ProfileSub/KYCForm';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -41,6 +42,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   Personalinfo: undefined;
   PaymentMethod: undefined;
+  KYCForm: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -140,6 +142,11 @@ export default function MainStack() {
           <Stack.Screen
             name="PaymentMethod"
             component={PaymentMethod}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="KYCForm"
+            component={KYCForm}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>
