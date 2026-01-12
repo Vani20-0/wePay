@@ -1,6 +1,6 @@
-import React, {useState, useEffect} from 'react';
-import {NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import React, { useState, useEffect } from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
@@ -15,124 +15,132 @@ import PersonalDetails from './PersonalDetails';
 import OTP from './OTP';
 import Login from './Login';
 import ForgotPassword from './ForgotPassword';
-import { ProfileProvider } from '../services/ProfileContext'; 
+import { ProfileProvider } from '../services/ProfileContext';
 import Security from './ProfileSub/Security';
 import Statement from './Statement';
 import OfflineBalance from './OfflineBalance';
 import Personalinfo from './ProfileSub/Personalinfo';
+import PaymentMethod from './ProfileSub/PaymentMethod';
 
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
   Welcome: undefined;
-  OTP: {phoneNumber: string; formData: {email: string, password: string}};
-  PersonalDetails:{email: string; password: string; token: string};
+  OTP: { phoneNumber: string; formData: { email: string; password: string } };
+  PersonalDetails: { email: string; password: string; token: string };
   Profile: undefined;
-  Home: undefined
-  Complete1:undefined;
-  Complete2:undefined;
-  Complete3:undefined;
-  KYC:undefined;
-  Login:{token: string};
-  Security:undefined;
-  Statement:undefined;
-  OfflineBalance:undefined;
-  ForgotPassword:undefined;
-  Personalinfo:undefined;
+  Home: undefined;
+  Complete1: undefined;
+  Complete2: undefined;
+  Complete3: undefined;
+  KYC: undefined;
+  Login: { token: string };
+  Security: undefined;
+  Statement: undefined;
+  OfflineBalance: undefined;
+  ForgotPassword: undefined;
+  Personalinfo: undefined;
+  PaymentMethod: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function MainStack() {
-  
   return (
-    <ProfileProvider> {/* Wrap everything with ProfileProvider */}
+    <ProfileProvider>
+      {' '}
+      {/* Wrap everything with ProfileProvider */}
       <NavigationContainer>
         <Stack.Navigator initialRouteName="SplashScreen">
           <Stack.Screen
             name="SplashScreen"
             component={SplashScreen}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Onboard"
             component={Onboard}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Welcome"
             component={Welcome}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Profile"
             component={Profile}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="OTP"
             component={OTP}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Home"
             component={Home}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="PersonalDetails"
             component={PersonalDetails}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Complete1"
             component={Complete1}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Complete2"
             component={Complete2}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
-           <Stack.Screen
+          <Stack.Screen
             name="Complete3"
             component={Complete3}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="KYC"
             component={KYC}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Login"
             component={Login}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="ForgotPassword"
             component={ForgotPassword}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Security"
             component={Security}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Statement"
             component={Statement}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="OfflineBalance"
             component={OfflineBalance}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
           />
           <Stack.Screen
             name="Personalinfo"
             component={Personalinfo}
-            options={{headerShown: false}}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="PaymentMethod"
+            component={PaymentMethod}
+            options={{ headerShown: false }}
           />
         </Stack.Navigator>
       </NavigationContainer>
