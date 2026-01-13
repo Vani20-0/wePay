@@ -72,6 +72,7 @@ export default function Login() {
       if (!response.data.success) return;
 
       const { token, user, redirect } = response.data;
+      console.log(token)
       await EncryptedStorage.setItem('authToken', token);
       await EncryptedStorage.setItem('user', JSON.stringify(user));
       await AsyncStorage.setItem('status', 'LoginSuccess');

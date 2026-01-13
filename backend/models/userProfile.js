@@ -24,17 +24,9 @@ const userProfileSchema = new mongoose.Schema({
         required: true,
         enum: ['Male', 'Female', 'Other'],
     },
-    // imageUrl: {
-    //     type: String,
-    //     required: true,
-    // },
     password:{
         type:String,
         required:true,
-    },
-    balance:{
-        type:Number,
-        default:0,
     },
 },
     {

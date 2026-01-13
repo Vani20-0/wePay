@@ -36,6 +36,7 @@ export default function HomePage() {
   const fetchData = async () => {
     try {
       const token1 = await EncryptedStorage.getItem('authToken');
+      console.log(token1)
       if (!token1) {
     throw new Error('Auth token not found');
   }
@@ -43,9 +44,9 @@ export default function HomePage() {
   setToken(token1);
 
   const response = await getUserProfile(token1);
+  console.log(response)
   setUsername(response.data.data.name);
   setBalance(response.data.data.balance);
-
     } catch (error) {
       console.log('API error:', error);
     }
