@@ -8,6 +8,8 @@ const userPRoutes = require('./routes/userPRoute');
 const ForgotPasswordRoutes = require('./routes/ForgotPasswordRoutes');
 const transactionRoutes = require('./routes/transactionRoute');
 const devRoute = require('./routes/devRoute');
+const blockchainRoutes = require('./routes/blockChainRoutes');
+
 
 
 const app = express();
@@ -35,6 +37,7 @@ app.use('/api/user', userPRoutes);
 app.use('/api/forgotPassword', ForgotPasswordRoutes);
 app.use('/api/transaction', transactionRoutes);
 app.use('/api/dev', devRoute);
+app.use('/api/blockchain', blockchainRoutes);
 
 app.use("/uploads", express.static("uploads"));
 
