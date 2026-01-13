@@ -7,9 +7,13 @@ const loginRoutes = require('./routes/LoginRoutes');
 const userPRoutes = require('./routes/userPRoute');
 const ForgotPasswordRoutes = require('./routes/ForgotPasswordRoutes');
 const transactionRoutes = require('./routes/transactionRoute');
+const devRoute = require('./routes/devRoute');
 
 
 const app = express();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 const url = process.env.dbUrl;
 const port = process.env.port || 5000;
 
@@ -19,8 +23,6 @@ app.use(
     credentials: true,
   }),
 );
-
-app.use(express.json());
 
 mongoose
   .connect(url)
@@ -32,6 +34,8 @@ app.use('/api/login', loginRoutes);
 app.use('/api/user', userPRoutes);
 app.use('/api/forgotPassword', ForgotPasswordRoutes);
 app.use('/api/transaction', transactionRoutes);
+app.use('/api/dev', devRoute);
+
 app.use("/uploads", express.static("uploads"));
 
 app.listen(port, '0.0.0.0', () => {

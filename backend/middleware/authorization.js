@@ -1,7 +1,9 @@
 const jwt = require('jsonwebtoken');
 
 const generateToken = payload => {
-  return jwt.sign(payload, process.env.JWT_SECRET, {expiresIn: '15min'});
+  return jwt.sign(payload, process.env.JWT_SECRET, 
+    // {expiresIn: '15min'} //comenting for testing
+  );
 };
 
 const verifyToken = (req, res, next) => {

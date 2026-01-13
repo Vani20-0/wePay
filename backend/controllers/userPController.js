@@ -5,7 +5,7 @@ const UserB = require('../models/userBlock');
 
 const generateKeyPair = () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', {
-    namedCurve: 'secp256k1', // used in Bitcoin & Ethereum
+    namedCurve: 'secp256k1', 
     publicKeyEncoding: {
       type: 'spki',
       format: 'pem'

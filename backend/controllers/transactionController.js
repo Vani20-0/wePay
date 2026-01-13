@@ -14,8 +14,8 @@ const verifyTransaction = async (req, res) => {
 
     const { txId, from, to, amount, nonce, timestamp } = tx;
 
-    const sender = await User.findOne({ walletId: from });
-    const receiver = await User.findOne({ walletId: to });
+    const sender = await UserB.findOne({ walletId: from });
+    const receiver = await UserB.findOne({ walletId: to });
 
     if (!sender || !receiver) {
       return res.status(404).json({ error: 'Sender or Receiver not found' });
