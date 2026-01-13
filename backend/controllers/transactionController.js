@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const Transaction = require('../models/Transaction');
-const User = require('../models/User');
+const UserB = require('../models/userBlock');
 const blockchain = require('../config/blockchain');
 
 const verifyTransaction = async (req, res) => {

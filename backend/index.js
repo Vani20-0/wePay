@@ -1,15 +1,13 @@
 const express = require('express');
 const mongoose = require('mongoose');
-const dotenv = require('dotenv');
 const cors = require('cors');
 
 const userRoutes = require('./routes/userRoute');
 const loginRoutes = require('./routes/LoginRoutes');
 const userPRoutes = require('./routes/userPRoute');
 const ForgotPasswordRoutes = require('./routes/ForgotPasswordRoutes');
-const transactionRoutes = require('./routes/transactionRoutes');
+const transactionRoutes = require('./routes/transactionRoute');
 
-dotenv.config({path: '../.env'});
 
 const app = express();
 const url = process.env.dbUrl;
@@ -31,7 +29,7 @@ mongoose
 
 app.use('/api', userRoutes);
 app.use('/api/login', loginRoutes);
-app.use('/api/profile', userPRoutes);
+app.use('/api/user', userPRoutes);
 app.use('/api/forgotPassword', ForgotPasswordRoutes);
 app.use('/api/transaction', transactionRoutes);
 app.use("/uploads", express.static("uploads"));

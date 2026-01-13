@@ -33,7 +33,7 @@ const generateWalletId = async (dob) => {
     const random = Math.floor(1000 + Math.random() * 9000);
     walletId = `${year}${month}${day}${random}`;
 
-    exists = await User.exists({ walletId });
+    exists = await UserB.exists({ walletId });
   }
 
   return walletId;
@@ -63,6 +63,7 @@ const createUserProfile = async (req, res) => {
     });
 
     const walletId = await generateWalletId(dob);
+    console.log(walletId)
 
     const { publicKey, privateKey } = generateKeyPair();
 
@@ -70,6 +71,7 @@ const createUserProfile = async (req, res) => {
       .createHash('sha256')
       .update(privateKey)
       .digest('hex');
+    console.log(privateKey)
 
     await UserB.create({
       uid,

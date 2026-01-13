@@ -10,9 +10,9 @@ const router = express.Router();
 
 router.use(express.json());
 router.post(
-  "/",
+  "/create",
   verifyToken,
-  upload.single("image"), // frontend field name is given by image
+  upload.single("image"),
   createUserProfile
 );
 router.get('/get-profile', verifyToken, getUserProfile);
