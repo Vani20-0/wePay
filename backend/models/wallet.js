@@ -1,31 +1,31 @@
 const mongoose = require('mongoose');
 
-const userSchema = new mongoose.Schema({
+const walletSchema = new mongoose.Schema({
     uid: { 
       type: String, 
+      required: true,
       unique: true 
-    },
-    name: { 
-      type: String, 
-      required: true 
     },
     walletId: { 
       type: String, 
       unique: true, 
       required: true 
     },
-    balance: { 
-      type: Number, 
-      default: 0 
-    },
     publicKey: { 
       type: String, 
       required: true 
     },
-    privateKeyHash: { 
+    encryptedPrivateKey: { 
       type: String, 
       required: true 
+    },
+    pinHash: { 
+      type: String, 
+    },
+    passwordHash:{
+      type: String, 
+      required: true
     }
 });
 
-module.exports = mongoose.model('UserB', userSchema);
+module.exports = mongoose.model('Wallet', walletSchema);

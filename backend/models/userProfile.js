@@ -24,10 +24,6 @@ const userProfileSchema = new mongoose.Schema({
         required: true,
         enum: ['Male', 'Female', 'Other'],
     },
-    password:{
-        type:String,
-        required:true,
-    },
 },
     {
     timestamps: true

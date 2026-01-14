@@ -1,7 +1,9 @@
 const UserProfile = require('../models/userProfile');
 const bcrypt = require("bcrypt");
 const crypto = require('crypto');
-const UserB = require('../models/userBlock');
+const Wallet = require('../models/wallet');
+const { default: mongoose } = require('mongoose');
+const { encryptPrivateKey } = require('../utils/crypto');
 
 const generateKeyPair = () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', {
@@ -33,67 +35,126 @@ const generateWalletId = async (dob) => {
     const random = Math.floor(1000 + Math.random() * 9000);
     walletId = `${year}${month}${day}${random}`;
 
-    exists = await UserB.exists({ walletId });
+    exists = await Wallet.exists({ walletId });
   }
 
   return walletId;
 };
 
-
-const createUserProfile = async (req, res) => {
+const createUserProfile = async (req, res, next) => {
+  const session = await mongoose.startSession();
+  const SESSION_TIMEOUT = 20000; // 10 seconds
+  const BCRYPT_ROUNDS = 12; 
+  const sessionTimeout = setTimeout(async () => {
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+      session.endSession();
+    }
+  }, SESSION_TIMEOUT);
+  
   try {
+    session.startTransaction();
+    
     const { name, email, dob, gender, password } = req.body;
-    const uid = req.user.uid;
-
-    if (!name || !email || !dob || !gender || !password) {
-      return res.status(400).json({
+    const uid = req.user?.uid;
+    
+    if (!uid) {
+      return res.status(401).json({
         success: false,
-        message: 'All fields are required',
+        message: 'Authentication required'
       });
     }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const profile = await UserProfile.create({
+    
+    const existingProfile = await UserProfile.findOne({ uid }).session(session);
+    if (existingProfile) {
+      await session.abortTransaction();
+      return res.status(409).json({
+        success: false,
+        message: 'Profile already exists'
+      });
+    }
+    
+    const emailExists = await UserProfile.exists({ email });
+    if (emailExists) {
+      await session.abortTransaction();
+      return res.status(409).json({
+        success: false,
+        message: 'Email already registered'
+      });
+    }
+    
+    const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    
+    const [profile] = await UserProfile.create([{
       uid,
       name,
       email,
-      dob: new Date(dob),
+      dob,
       gender,
-      password: hashedPassword,
-    });
-
+      passwordHash: hashedPassword
+    }], { session });
+    
     const walletId = await generateWalletId(dob);
-    console.log(walletId)
-
     const { publicKey, privateKey } = generateKeyPair();
-
-    const privateKeyHash = crypto
-      .createHash('sha256')
-      .update(privateKey)
-      .digest('hex');
-    console.log(privateKey)
-
-    await UserB.create({
+    
+    const encryptedPrivateKey = encryptPrivateKey(privateKey, password);
+    
+    await Wallet.create([{
       uid,
-      name,
       walletId,
-      balance: 0,
       publicKey,
-      privateKeyHash,
-    });
-
+      encryptedPrivateKey,
+      passwordHash: hashedPassword,
+      createdAt: new Date(),
+      isActive: true
+    }], { session });
+    
+    await session.commitTransaction();
+    clearTimeout(sessionTimeout);
+    session.endSession();
+    
+    console.info(`Profile created for UID: ${uid}`);
+    
     res.status(201).json({
       success: true,
       message: 'Profile and wallet created successfully',
-      walletId,
-      publicKey
+      data: {
+        walletId,
+        publicKey: publicKey.substring(0, 50) + '...'
+      }
     });
-
+    
   } catch (error) {
-    console.error(error);
+    clearTimeout(sessionTimeout);
+    
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    session.endSession();
+    
+    console.error('Profile creation error:', {
+      uid: req.user?.uid,
+      error: error.message,
+      timestamp: new Date().toISOString()
+    });
+    
+    if (error.message.includes('Invalid') || error.message.includes('must be')) {
+      return res.status(400).json({
+        success: false,
+        message: error.message
+      });
+    }
+    
+    if (error.message === 'Email already registered' || error.message === 'Profile already exists') {
+      return res.status(409).json({
+        success: false,
+        message: error.message
+      });
+    }
+    
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: 'An error occurred while creating profile'
     });
   }
 };
