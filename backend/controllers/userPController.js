@@ -102,6 +102,7 @@ const createUserProfile = async (req, res, next) => {
     await Wallet.create([{
       uid,
       walletId,
+      nonce: 0,
       publicKey,
       encryptedPrivateKey,
       passwordHash: hashedPassword,
