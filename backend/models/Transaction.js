@@ -6,7 +6,6 @@ const transactionSchema = new mongoose.Schema({
         unique: true, 
         required: true 
     },
-
     from: { 
         type: String, 
         required: true 
@@ -22,6 +21,11 @@ const transactionSchema = new mongoose.Schema({
     nonce: { 
         type: Number, 
         required: true 
+    },
+    type: {
+        type: String,
+        enum: ['TRANSFER', 'DEPOSIT', 'MINT'],
+        default: 'TRANSFER'
     },
     timestamp: { 
         type: Number, 

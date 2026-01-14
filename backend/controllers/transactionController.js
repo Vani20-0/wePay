@@ -7,7 +7,6 @@ const verifyTransaction = async (req, res) => {
   try {
     const { tx, signature } = req.body;
 
-    // tx structure validation
     if (!tx || !signature) {
       return res.status(400).json({ error: 'Invalid payload' });
     }

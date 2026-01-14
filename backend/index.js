@@ -12,9 +12,7 @@ const transactionRoutes = require('./routes/transactionRoute');
 const devRoute = require('./routes/devRoute');
 const blockchainRoutes = require('./routes/blockChainRoutes');
 
-
-
-cron.schedule('*/1 * * * *', async () => {
+cron.schedule('*/20 * * * *', async () => {
   console.log('[Cron] Running balance reconciliation...');
   await reconcileBalances();
 });
