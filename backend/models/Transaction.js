@@ -30,11 +30,12 @@ const transactionSchema = new mongoose.Schema({
     timestamp: { 
         type: Number, 
         required: true 
-
     },
     signature: { 
         type: String, 
-        required: true 
+        required: function () {
+            return this.type === 'TRANSFER';
+        }
     },
     status: {
         type: String,
