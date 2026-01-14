@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { verifyTransaction } = require('../controllers/transactionController');
-const balanceVerification = require('../middleware/balanceVerification');
+const { sendTransaction } = require('../controllers/transactionController');
+const {verifyToken} = require('../middleware/authorization');
 
-router.post('/verify', balanceVerification, verifyTransaction);
+router.post('/send-money', verifyToken, sendTransaction);
 
 module.exports = router;
