@@ -11,6 +11,11 @@ const walletSchema = new mongoose.Schema({
       unique: true, 
       required: true 
     },
+    nonce:{
+      type:String,
+      required: true,
+      default:0
+    },
     publicKey: { 
       type: String, 
       required: true 
