@@ -3,10 +3,11 @@ const userProfile = require("../models/userProfile");
 const dotenv = require('dotenv');
 const {generateToken} = require('../middleware/authorization');
 const bcrypt = require("bcryptjs");
+const wallet = require("../models/wallet");
 dotenv.config({path: "../.env"});
 
 const login = async (req, res) => {
-  console.log(req.body)
+
   try {
     const { identifier, password } = req.body;
 
@@ -35,25 +36,7 @@ const login = async (req, res) => {
       query = { phone_number: identifier };
     }
 
-    //Verify user exists
-    const record = await usermodel.findOne(query).lean();
-    if (!record) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
-    }
-
-    //Check phone verification for phone login only
-    if (!isEmail && !record.phone_verified) {
-      return res.status(403).json({
-        success: false,
-        message: "Phone number not verified",
-     });
-   }
-
-    //Fetch user profile
-    const profile=await userProfile.findOne({uid:record.uid}).lean();
+    const profile=await wallet.findOne({uid:query.uid}).lean();
     if(!profile){
       return res.status(404).json({
         success: false,
@@ -61,8 +44,7 @@ const login = async (req, res) => {
       });
     }
 
-    //Verify password
-    const isPasswordValid=await bcrypt.compare(password,profile.password);
+    const isPasswordValid=await bcrypt.compare(password,profile.passwordHash);
     if(!isPasswordValid){
       return res.status(401).json({
         success: false,
@@ -70,24 +52,15 @@ const login = async (req, res) => {
       });
     }
 
-    //Generate token
     const token = generateToken({
-      uid: record.uid,
-      phone_number: record.phone_number,
-      email: profile.email,
+      uid: profile.uid,
+      phone_number: profile.phone_number,
     });
     
-    //Success response
     return res.status(200).json({
       success: true,
       message: 'Login successful',
       token: token,
-      user:
-       { userId: record.uid,
-         phone_number: record.phone_number,
-         name: profile.name,
-         email: profile.email,
-        },
       redirect:'home'
     });
   } catch (error) {

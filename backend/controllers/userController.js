@@ -95,6 +95,7 @@ const verifyOtp = async (req, res) => {
       uid: record.uid,
       phone_number: record.phone_number
     });
+    console.log(token)
 
     const profile = await userProfile.findOne({ uid: record.uid });
     if (profile) {
