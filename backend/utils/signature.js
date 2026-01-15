@@ -1,17 +1,19 @@
 const crypto = require('crypto');
 
-exports.signData = (data, privateKey) => {
-  return crypto
-    .createHmac('sha256', privateKey)
-    .update(JSON.stringify(data))
-    .digest('hex');
+function canonicalize(tx) {
+  return `${tx.txId}|${tx.from}|${tx.to}|${tx.amount}|${tx.nonce}|${tx.timestamp}`;
+}
+
+exports.signData = (tx, privateKey) => {
+  const sign = crypto.createSign('SHA256');
+  sign.update(canonicalize(tx));
+  sign.end();
+  return sign.sign(privateKey, 'hex');
 };
 
-exports.verifySignature = (data, signature, privateKey) => {
-  const hash = crypto
-    .createHmac('sha256', privateKey)
-    .update(JSON.stringify(data))
-    .digest('hex');
-
-  return hash === signature;
+exports.verifySignature = (tx, signature, publicKey) => {
+  const verify = crypto.createVerify('SHA256');
+  verify.update(canonicalize(tx));
+  verify.end();
+  return verify.verify(publicKey, signature, 'hex');
 };

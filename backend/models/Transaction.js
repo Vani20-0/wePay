@@ -20,7 +20,8 @@ const transactionSchema = new mongoose.Schema({
     },
     nonce: { 
         type: Number, 
-        required: true 
+        required: true,
+        default: 0
     },
     type: {
         type: String,

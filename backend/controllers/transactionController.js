@@ -1,88 +1,118 @@
 const crypto = require('crypto');
-const Transaction = require('../models/Transaction');
-const UserB = require('../models/userBlock');
-const blockchain = require('../config/blockchain');
+const mongoose = require('mongoose');
+const Wallet = require('../models/wallet');
+const UserProfile = require('../models/userProfile');
+const Transaction = require('../models/transaction');
+const Blockchain = require('../blockchain/blockchain');
+const { signData, verifySignature } = require('../utils/signature');
+const { unlockPrivateKey } = require('../utils/auth');
+const { computeBalance } = require('../service/balanceService');
 
-const verifyTransaction = async (req, res) => {
+const sendTransaction = async (req, res) => {
+  const session = await mongoose.startSession();
+
   try {
-    const { tx, signature } = req.body;
+    const { to, amount, pin, password } = req.body;
+    const uid = req.user.uid;
 
-    if (!tx || !signature) {
-      return res.status(400).json({ error: 'Invalid payload' });
+    if (!to || !amount || amount <= 0) {
+      return res.status(400).json({ error: 'Invalid to or amount' });
     }
 
-    const { txId, from, to, amount, nonce, timestamp } = tx;
-
-    const sender = await UserB.findOne({ walletId: from });
-    const receiver = await UserB.findOne({ walletId: to });
-
-    if (!sender || !receiver) {
-      return res.status(404).json({ error: 'Sender or Receiver not found' });
+    if ((pin && password) || (!pin && !password)) {
+      return res.status(400).json({ error: 'Provide either pin or password' });
     }
 
-    const canonicalString = `${txId}|${from}|${to}|${amount}|${nonce}|${timestamp}`;
+    const sender = await Wallet.findOne({ uid });
+    const receiver = await Wallet.findOne({ walletId: to });
+    const user = await UserProfile.findOne({ uid });
 
-    const verify = crypto.createVerify('SHA256');
-    verify.update(canonicalString);
-    verify.end();
-
-    const isValid = verify.verify(sender.publicKey, signature, 'hex');
-
-    if (!isValid) {
-      return res.status(400).json({ error: 'Invalid signature' });
+    if (!sender || !receiver || !user) {
+      return res.status(404).json({ error: 'Wallet/User not found' });
     }
 
-    const lastTx = await Transaction.findOne({ from }).sort({ nonce: -1 });
-
-    if (lastTx && nonce <= lastTx.nonce) {
-      return res.status(400).json({ error: 'Replay / double spend detected' });
-    }
-
-    if (sender.balance < amount) {
+    const balance = await computeBalance(sender.walletId);
+    if (balance < amount) {
       return res.status(400).json({ error: 'Insufficient balance' });
     }
 
-    sender.balance -= amount;
-    receiver.balance += amount;
+    const txNonce = sender.nonce;
 
-    await sender.save();
-    await receiver.save();
+    const lastTx = await Transaction.findOne({ from: sender.walletId })
+      .sort({ nonce: -1 });
 
-    const transaction = await Transaction.create({
-      txId,
-      from,
-      to,
+    if (lastTx && txNonce <= lastTx.nonce) {
+      return res.status(400).json({ error: 'Replay attack detected' });
+    }
+
+    const privateKey = await unlockPrivateKey({
+      wallet: sender,
+      pin,
+      password
+    });
+
+    const tx = {
+      txId: crypto.randomUUID(),
+      from: sender.walletId,
+      to: receiver.walletId,
       amount,
-      nonce,
-      timestamp,
+      nonce: txNonce,
+      timestamp: Date.now()
+    };
+
+    const signature = signData(tx, privateKey);
+
+    if (!verifySignature(tx, signature, privateKey)) {
+      return res.status(400).json({ error: 'Invalid signature' });
+    }
+
+    let block;
+    try {
+      block = Blockchain.addBlock({
+        txId: tx.txId,
+        from: tx.from,
+        to: tx.to,
+        amount,
+        timestamp: tx.timestamp
+      });
+    } catch (e) {
+      return res.status(500).json({
+        error: 'Blockchain failure',
+        details: e.message
+      });
+    }
+
+    session.startTransaction();
+
+    await Wallet.updateOne(
+      { uid },
+      { $inc: { nonce: 1 } },
+      { session }
+    );
+
+    await Transaction.create([{
+      ...tx,
       signature,
-      status: 'VERIFIED'
-    });
+      blockHash: block.hash,
+      status: 'SETTLED'
+    }], { session });
 
-    const block = blockchain.addBlock({
-      txId,
-      from,
-      to,
-      amount,
-      timestamp
-    });
+    await session.commitTransaction();
+    session.endSession();
 
-    transaction.blockHash = block.hash;
-    transaction.status = 'SETTLED';
-    await transaction.save();
-
-    return res.status(200).json({
+    return res.json({
       success: true,
-      message: 'Transaction completed successfully',
+      txId: tx.txId,
       blockHash: block.hash
     });
 
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: error.message });
+  } catch (err) {
+    await session.abortTransaction();
+    session.endSession();
+
+    console.error('Transaction failed:', err);
+    return res.status(500).json({ error: err.message });
   }
 };
 
-module.exports = {
-  verifyTransaction
-};
+module.exports = { sendTransaction };

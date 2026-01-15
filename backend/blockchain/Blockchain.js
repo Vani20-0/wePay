@@ -26,4 +26,4 @@ class Blockchain {
   }
 }
 
-module.exports = Blockchain;
+module.exports = new Blockchain();

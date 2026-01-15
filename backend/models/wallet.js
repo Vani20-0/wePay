@@ -12,7 +12,7 @@ const walletSchema = new mongoose.Schema({
       required: true 
     },
     nonce:{
-      type:String,
+      type:Number,
       required: true,
       default:0
     },
