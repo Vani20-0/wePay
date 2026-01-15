@@ -9,7 +9,6 @@ const generateToken = payload => {
 const verifyToken = (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
-  console.log(token)
   if (!token) return res.status(401).json({ msg: "No token" });
 
   try {

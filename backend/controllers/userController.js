@@ -97,7 +97,6 @@ const verifyOtp = async (req, res) => {
     });
 
     const profile = await userProfile.findOne({ uid: record.uid });
-
     if (profile) {
       return res.status(200).json({
         success: true,

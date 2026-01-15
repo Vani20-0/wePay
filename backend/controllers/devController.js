@@ -1,6 +1,6 @@
 const crypto = require('crypto');
-const Transaction = require('../models/Transaction');
-const UserB = require('../models/userBlock');
+const Transaction = require('../models/transaction');
+const UserB = require('../models/wallet');
 const blockchain = require('../config/blockchain');
 const { SYSTEM_WALLET } = require('../config/System');
 
