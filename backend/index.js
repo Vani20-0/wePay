@@ -1,9 +1,6 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-const cron = require('node-cron');
-
-const { reconcileBalances } = require('./service/reconciliation');
 const userRoutes = require('./routes/userRoute');
 const loginRoutes = require('./routes/LoginRoutes');
 const userPRoutes = require('./routes/userPRoute');
@@ -12,10 +9,6 @@ const transactionRoutes = require('./routes/transactionRoute');
 const devRoute = require('./routes/devRoute');
 const blockchainRoutes = require('./routes/blockChainRoutes');
 
-cron.schedule('*/20 * * * *', async () => {
-  console.log('[Cron] Running balance reconciliation...');
-  await reconcileBalances();
-});
 
 const app = express();
 app.use(express.json());
