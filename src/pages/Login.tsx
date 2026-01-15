@@ -9,6 +9,7 @@ import {
   Animated,
   Modal,
   Easing,
+  ActivityIndicator,
 } from 'react-native';
 import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
@@ -43,6 +44,12 @@ export default function Login() {
   const [fingerText, setFingerText] = useState('Confirm your fingerprint');
   const slideAnim = useRef(new Animated.Value(0)).current;
 
+  // Loading and error states
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorModalVisible, setErrorModalVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const errorSlideAnim = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     checkBiometrics();
   }, []);
@@ -63,63 +70,90 @@ export default function Login() {
 
   const isFormValid = () => password && (loginMethod === 'email' ? email : phone);
 
+  const showErrorModal = (message: string) => {
+    setErrorMessage(message);
+    setErrorModalVisible(true);
+    Animated.timing(errorSlideAnim, {
+      toValue: 1,
+      duration: 300,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const closeErrorModal = () => {
+    setErrorModalVisible(false);
+    setErrorMessage('');
+  };
+
+
   const handleLogin = async () => {
     try {
       const identifier = loginMethod === 'email' ? email : phone;
       if (!identifier || !password) return;
 
+      setIsLoading(true);
       const response = await login(identifier, password);
-      if (!response.data.success) return;
+      
+      if (!response.data.success) {
+        setIsLoading(false);
+        showErrorModal(response.data.message || 'Invalid credentials. Please check your email/phone and password.');
+        return;
+      }
 
       const { token, user, redirect } = response.data;
-      console.log(token)
+      console.log(token);
       await EncryptedStorage.setItem('authToken', token);
       await EncryptedStorage.setItem('user', JSON.stringify(user));
       await AsyncStorage.setItem('status', 'LoginSuccess');
 
+      setIsLoading(false);
       if (redirect === 'home') navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
     } catch (error: any) {
+      setIsLoading(false);
       console.log(error);
+      const errorMsg = error.response?.data?.message || 'Login failed. Please try again.';
+      showErrorModal(errorMsg);
     }
   };
 
   const showBiometricModal = () => {
-    // Reset modal state
     setFingerBgColor('#E0F5F2');
     setFingerText(`Confirm your ${biometryType}`);
     setBiometricModalVisible(true);
 
-    // 1. Start the UI animation
     Animated.timing(slideAnim, {
       toValue: 1,
       duration: 300,
       easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     }).start(async () => {
-      // 2. Trigger native prompt ONLY after UI animation completes
       try {
         const { success } = await rnBiometrics.simplePrompt({
           promptMessage: `Authenticate with ${biometryType}`,
         });
 
         if (success) {
+          setIsLoading(true); // Add loading
           const storedUser = await EncryptedStorage.getItem('user');
           if (storedUser) {
             setFingerBgColor('#17B897');
             setFingerText('Success!');
             setTimeout(() => {
+              setIsLoading(false); // Stop loading
               closeBiometricModal(() => {
                 navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
               });
             }, 600);
           } else {
+            setIsLoading(false); // Stop loading
             handleBiometricError('No previous login found');
           }
         } else {
-          // User cancelled or authentication failed
           closeBiometricModal();
         }
       } catch (error) {
+        setIsLoading(false); // Stop loading
         handleBiometricError('Authentication Error');
       }
     });
@@ -145,7 +179,12 @@ export default function Login() {
 
   const modalTranslateY = slideAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [600, 0], // Starts off-screen
+    outputRange: [600, 0],
+  });
+
+  const errorModalTranslateY = errorSlideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [600, 0],
   });
 
   return (
@@ -206,7 +245,7 @@ export default function Login() {
         <View style={s`flex-row mb-4`}>
           <TouchableOpacity 
             style={s`${isFormValid() ? 'bg-[#17B897]' : 'bg-gray-300'} flex-1 rounded-lg py-3 justify-center items-center mr-2`} 
-            disabled={!isFormValid()} 
+            disabled={!isFormValid() || isLoading} 
             onPress={handleLogin}
           >
             <Text style={s`text-white text-center font-semibold text-lg`}>Continue</Text>
@@ -216,6 +255,7 @@ export default function Login() {
             <TouchableOpacity 
               style={s`w-14 rounded-lg justify-center items-center bg-gray-50 border border-gray-200`} 
               onPress={showBiometricModal}
+              disabled={isLoading}
             >
               <Ionicons name="finger-print" size={28} color="#17B897" />
             </TouchableOpacity>
@@ -226,10 +266,35 @@ export default function Login() {
           <Text style={s`text-center text-gray-600 mb-6`}>Forgot Password?</Text>
         </TouchableOpacity>
 
+        {/* Loading Overlay */}
+        {isLoading && (
+          <Modal visible={true} transparent animationType="fade">
+            <View style={s`flex-1 bg-black/60 absolute inset-0 justify-center items-center`}>
+              <View style={s`items-center shadow-2xl`}>
+                <ActivityIndicator size="large" color="#17B897" />
+              </View>
+            </View>
+          </Modal>
+        )}
+
+        {/* Minimal Error Modal */}
+        <Modal visible={errorModalVisible} transparent>
+          <TouchableOpacity style={s`flex-1 bg-black/60 justify-center items-center p-4`} onPress={closeErrorModal}>
+            <View style={s`bg-white rounded pt-5 pb-5 px-5 shadow-2xl w-80`}>
+              <Text style={s`text-red-500 items-center text-center mb-1 text-lg font-bold`}>Error</Text>
+              <View style={s`w-32 h-1px bg-red-600 mb-4 mx-auto`} />
+              <Text style={s`text-gray-700 items-center text-justify mb-3 text-sm leading-relaxed`}>
+              The email or password you entered does not match our records. Please try again
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </Modal>
+
+
+
         {/* Custom Biometric Modal */}
         <Modal visible={biometricModalVisible} transparent animationType="none">
           <View style={s`flex-1 bg-black/40 justify-end`}>
-            {/* Overlay to close modal if clicking outside */}
             <TouchableOpacity style={s`absolute inset-0`} onPress={() => closeBiometricModal()} />
             
             <Animated.View style={[
