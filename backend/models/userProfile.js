@@ -11,8 +11,12 @@ const userProfileSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    phone_number:{
+        type: Number,
+        required: true,
+    },
     email:{
-        type:String,
+        type: String,
         required:true,
     },
     dob: {

@@ -55,8 +55,10 @@ const createUserProfile = async (req, res, next) => {
   try {
     session.startTransaction();
     
-    const { name, email, dob, gender, password } = req.body;
+    const { name, email, dob, gender, password} = req.body;
     const uid = req.user?.uid;
+    const phone_number = req.user?.phone_number;
+    console.log(req.user)
     
     if (!uid) {
       return res.status(401).json({
@@ -89,9 +91,9 @@ const createUserProfile = async (req, res, next) => {
       uid,
       name,
       email,
+      phone_number,
       dob,
       gender,
-      passwordHash: hashedPassword
     }], { session });
     
     const walletId = await generateWalletId(dob);
