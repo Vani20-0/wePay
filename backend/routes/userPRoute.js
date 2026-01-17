@@ -15,7 +15,7 @@ router.post(
   verifyToken,
   upload.single("image"),
   createUserProfile
-);
+);  
 router.get('/get-profile', verifyToken, getUserProfile);
 
 router.get('/balance/:walletId', async (req, res) => {

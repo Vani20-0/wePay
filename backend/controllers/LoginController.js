@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const {generateAccessToken,generateRefreshToken} = require('../middleware/authorization');
 const bcrypt = require("bcryptjs");
 const wallet = require("../models/wallet");
+const jwt = require('jsonwebtoken');
 dotenv.config({path: "../.env"});
 
 const login = async (req, res) => {
@@ -145,7 +146,6 @@ const loginbiometric = async (req, res) => {
 const refreshAccessToken = async (req, res) => {
   try {
     const { refreshToken } = req.body;
-
     if (!refreshToken) {
       return res.status(400).json({
         success: false,

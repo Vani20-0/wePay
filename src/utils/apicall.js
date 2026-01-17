@@ -66,8 +66,11 @@ export const ForgotPasswordverifyOtp = (email, otp,password) => {
 };
 
 export const refreshAccessToken = (refreshToken: string) => {
-  return api.post('/auth/refresh', { refreshToken });
+  return api.post('/login/refresh', {
+    refreshToken,
+  });
 };
+
 
 
 export const getUserProfile = (token: string) => {
