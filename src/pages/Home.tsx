@@ -16,7 +16,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import LinearGradient from 'react-native-linear-gradient';
-import {getUserProfile} from '../utils/apicall';
+import {getUserProfile, getBalance} from '../utils/apicall';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import { WithNavbar } from '../components/WithNavbar';
 
@@ -31,25 +31,32 @@ export default function HomePage({ navigation, route }: Props) {
   const [balance, setBalance] = useState(9000);
   const [activePage, setActivePage] = useState('Home');
   const [userName, setUsername] = useState('Shubham Yadav');
-  const [cardNumber] = useState('2007 0119 3958');
+  const [walletId, setWalletId] = useState('2007 0119 3958');
   const [expiryDate] = useState('05 / 25');
+
+  const formatWalletId = (id) => {
+    return id.replace(/(.{4})/g, '$1 ').trim();
+  };
+
   const [token, setToken] = useState<string | undefined>(undefined);
   useEffect(() => {
   const fetchData = async () => {
     try {
       const accessToken = await EncryptedStorage.getItem('accessToken');
-      const decoded: any = jwtDecode(accessToken);
-      console.log(decoded.uid);
+      console.log(accessToken)
       if (!accessToken) {
     throw new Error('Auth token not found');
   }
 
-  setToken(token1);
+  setToken(accessToken);
 
-  const response = await getUserProfile(token1);
-  console.log(response)
-  setUsername(response.data.data.name);
-  setBalance(response.data.data.balance);
+  const response = await getUserProfile(accessToken);
+  const balance = await getBalance(response.data.walletId)
+  const formattedWalletId = formatWalletId(response.data.walletId);
+
+  setUsername(response.data.name);
+  setWalletId(formattedWalletId)
+  setBalance(balance.data.balance);
     } catch (error) {
       console.log('API error:', error);
     }
@@ -178,7 +185,7 @@ export default function HomePage({ navigation, route }: Props) {
 
               {/* Card Number */}
               <Text style={s`text-white text-xl font-semibold tracking-widest mb-4`}>
-                {cardNumber}
+                {walletId}
               </Text>
 
               {/* Expiry Date */}

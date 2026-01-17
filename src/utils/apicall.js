@@ -66,16 +66,18 @@ export const ForgotPasswordverifyOtp = (email, otp,password) => {
 };
 
 export const refreshAccessToken = (refreshToken: string) => {
-  return api.post('/login/refresh', {
+  return api.post('login/refresh', {
     refreshToken,
   });
 };
 
-
+export const getBalance = (walletId: string) => {
+  return api.get(`/user/balance/${walletId}`);
+};
 
 export const getUserProfile = (token: string) => {
   return api.get(
-    'profile/get-profile',
+    'user/get-profile',
     {
       headers: {
         'Content-Type': 'application/json',

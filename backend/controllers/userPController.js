@@ -165,7 +165,6 @@ const createUserProfile = async (req, res, next) => {
 const getUserProfile = async (req, res) => {
   try {
     const uid = req.user.uid;
-    console.log(uid)
     if (!uid) {
       return res.status(400).json({
         status: 'fail',
@@ -174,7 +173,7 @@ const getUserProfile = async (req, res) => {
     }
 
     const userProfile = await UserProfile.findOne({uid});
-
+    const wallet = await Wallet.findOne({uid});
     if (!userProfile) {
       return res.status(404).json({
         status: 'fail',
@@ -182,9 +181,17 @@ const getUserProfile = async (req, res) => {
       });
     }
 
+    if (!wallet) {
+      return res.status(404).json({
+        status: 'fail',
+        message: 'Wallet not found.',
+      });
+    }
+
     res.status(200).json({
       status: 'success',
-      data: userProfile,
+      name: userProfile.name,
+      walletId: wallet.walletId,
     });
   } catch (error) {
     return next(error);

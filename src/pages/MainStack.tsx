@@ -77,7 +77,6 @@ export default function MainStack() {
 
   return (
     <ProfileProvider>
-      {' '}
       {/* Wrap everything with ProfileProvider */}
       <NavigationContainer>
         <Stack.Navigator initialRouteName={initialRoute}>
