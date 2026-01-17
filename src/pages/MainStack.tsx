@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import EncryptedStorage from 'react-native-encrypted-storage';
 import SplashScreen from './SplashScreen';
 import Onboard from './Onboard';
 import Welcome from './Welcome';
@@ -30,7 +30,7 @@ export type RootStackParamList = {
   OTP: { phoneNumber: string; formData: { email: string; password: string } };
   PersonalDetails: { email: string; password: string; token: string };
   Profile: undefined;
-  Home: undefined;
+  Home: {uid: string};
   Complete1: undefined;
   Complete2: undefined;
   Complete3: undefined;
@@ -48,12 +48,39 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function MainStack() {
+  const [initialRoute, setInitialRoute] = useState<string | null>(null);
+  const [onboardingParams, setOnboardingParams] = useState<
+    {token: string} | undefined
+  >(undefined);
+  useEffect(() => {
+    checkAuthStatus();
+  }, []);
+
+  const checkAuthStatus = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('refreshToken');
+      const uid = await EncryptedStorage.getItem('uid');
+      console.log(token)
+      if (token) {
+          setOnboardingParams({token: token});
+          setInitialRoute('Login');
+      } else {
+        setInitialRoute('SplashScreen');
+      }
+    } catch (error) {
+      setInitialRoute('Home');
+    }
+  };
+  if (!initialRoute) {
+    return null;
+  }
+
   return (
     <ProfileProvider>
       {' '}
       {/* Wrap everything with ProfileProvider */}
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="SplashScreen">
+        <Stack.Navigator initialRouteName={initialRoute}>
           <Stack.Screen
             name="SplashScreen"
             component={SplashScreen}
@@ -82,6 +109,7 @@ export default function MainStack() {
           <Stack.Screen
             name="Home"
             component={Home}
+            initialParams={onboardingParams}
             options={{ headerShown: false }}
           />
           <Stack.Screen

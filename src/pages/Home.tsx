@@ -9,23 +9,25 @@ import {
   Dimensions
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
+import {jwtDecode} from 'jwt-decode';
 import s from 'twrnc';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import { RootStackParamList } from './MainStack';
 import LinearGradient from 'react-native-linear-gradient';
 import {getUserProfile} from '../utils/apicall';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import { WithNavbar } from '../components/WithNavbar';
 
-type NavProp = NativeStackNavigationProp<
+const { width } = Dimensions.get('window');
+
+type Props = NativeStackScreenProps<
   RootStackParamList,
   'Home'
 >;
-const { width } = Dimensions.get('window');
 
-export default function HomePage() {
-  const navigation = useNavigation<NavProp>();
+export default function HomePage({ navigation, route }: Props) {
   const [balance, setBalance] = useState(9000);
   const [activePage, setActivePage] = useState('Home');
   const [userName, setUsername] = useState('Shubham Yadav');
@@ -35,9 +37,10 @@ export default function HomePage() {
   useEffect(() => {
   const fetchData = async () => {
     try {
-      const token1 = await EncryptedStorage.getItem('authToken');
-      console.log(token1)
-      if (!token1) {
+      const accessToken = await EncryptedStorage.getItem('accessToken');
+      const decoded: any = jwtDecode(accessToken);
+      console.log(decoded.uid);
+      if (!accessToken) {
     throw new Error('Auth token not found');
   }
 

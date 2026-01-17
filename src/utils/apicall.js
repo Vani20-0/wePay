@@ -65,11 +65,10 @@ export const ForgotPasswordverifyOtp = (email, otp,password) => {
     });
 };
 
-export const loginbiometric = (identifier: string) => {
-  return api.post('login/biometric', {
-    identifier,
-  });
+export const refreshAccessToken = (refreshToken: string) => {
+  return api.post('/auth/refresh', { refreshToken });
 };
+
 
 export const getUserProfile = (token: string) => {
   return api.get(

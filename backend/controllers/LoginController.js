@@ -1,7 +1,7 @@
 const usermodel = require("../models/usermodel");
 const userProfile = require("../models/userProfile");
 const dotenv = require('dotenv');
-const {generateToken} = require('../middleware/authorization');
+const {generateAccessToken,generateRefreshToken} = require('../middleware/authorization');
 const bcrypt = require("bcryptjs");
 const wallet = require("../models/wallet");
 dotenv.config({path: "../.env"});
@@ -52,15 +52,21 @@ const login = async (req, res) => {
       });
     }
 
-    const token = generateToken({
+    const accessToken = generateAccessToken({
+      uid: profile.uid,
+      phone_number: profile.phone_number,
+    });
+    const refreshToken = generateRefreshToken({
       uid: profile.uid,
       phone_number: profile.phone_number,
     });
     
     return res.status(200).json({
       success: true,
+      uid: profile.uid,
       message: 'Login successful',
-      token: token,
+      accessToken: accessToken,
+      refreshToken: refreshToken,
       redirect:'home'
     });
   } catch (error) {
@@ -136,4 +142,60 @@ const loginbiometric = async (req, res) => {
   }
 };
 
-module.exports = { login, loginbiometric};
+const refreshAccessToken = async (req, res) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({
+        success: false,
+        message: "Refresh token is required",
+      });
+    }
+
+    let payload;
+    try {
+      payload = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    } catch (err) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired refresh token",
+      });
+    }
+
+    const user = await usermodel.findOne({ uid: payload.uid }).lean();
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const accessToken = generateAccessToken({
+      uid: user.uid,
+      phone_number: user.phone_number,
+    });
+
+    const newRefreshToken = generateRefreshToken({
+      uid: user.uid,
+      phone_number: user.phone_number,
+      email: user.email,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Access token refreshed",
+      accessToken,
+      refreshToken: newRefreshToken,
+    });
+
+  } catch (error) {
+    console.log("Refresh token error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+module.exports = { login, loginbiometric, refreshAccessToken};

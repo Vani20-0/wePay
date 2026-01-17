@@ -93,29 +93,38 @@ export default function Login() {
       if (!identifier || !password) return;
 
       setIsLoading(true);
+
       const response = await login(identifier, password);
-      
+
       if (!response.data.success) {
-        setIsLoading(false);
-        showErrorModal(response.data.message || 'Invalid credentials. Please check your email/phone and password.');
+        showErrorModal(
+          response.data.message ||
+            'Invalid credentials. Please check your email/phone and password.'
+        );
         return;
       }
 
-      const { token, user, redirect } = response.data;
-      console.log(token);
-      await EncryptedStorage.setItem('authToken', token);
-      await EncryptedStorage.setItem('user', JSON.stringify(user));
-      await AsyncStorage.setItem('status', 'LoginSuccess');
+      const { accessToken, refreshToken, redirect } = response.data;
 
-      setIsLoading(false);
-      if (redirect === 'home') navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
+      await EncryptedStorage.setItem('accessToken', accessToken);
+      await EncryptedStorage.setItem('refreshToken', refreshToken);
+      await AsyncStorage.setItem('isLoggedIn', 'true');
+
+      if (redirect === 'home') {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Home' }],
+        });
+      }
     } catch (error: any) {
-      setIsLoading(false);
-      console.log(error);
-      const errorMsg = error.response?.data?.message || 'Login failed. Please try again.';
+      const errorMsg =
+        error.response?.data?.message || 'Login failed. Please try again.';
       showErrorModal(errorMsg);
+    } finally {
+      setIsLoading(false);
     }
   };
+
 
   const showBiometricModal = () => {
     setFingerBgColor('#E0F5F2');
@@ -133,31 +142,48 @@ export default function Login() {
           promptMessage: `Authenticate with ${biometryType}`,
         });
 
-        if (success) {
-          setIsLoading(true); // Add loading
-          const storedUser = await EncryptedStorage.getItem('user');
-          if (storedUser) {
-            setFingerBgColor('#17B897');
-            setFingerText('Success!');
-            setTimeout(() => {
-              setIsLoading(false); // Stop loading
-              closeBiometricModal(() => {
-                navigation.reset({ index: 0, routes: [{ name: 'Home' }] });
-              });
-            }, 600);
-          } else {
-            setIsLoading(false); // Stop loading
-            handleBiometricError('No previous login found');
-          }
-        } else {
+        if (!success) {
           closeBiometricModal();
+          return;
         }
-      } catch (error) {
-        setIsLoading(false); // Stop loading
-        handleBiometricError('Authentication Error');
+
+        setIsLoading(true);
+
+        const refreshToken = await EncryptedStorage.getItem('refreshToken');
+
+        if (!refreshToken) {
+          setIsLoading(false);
+          handleBiometricError('Please login with password first');
+          return;
+        }
+
+        const response = await refreshAccessToken(refreshToken);
+
+        const { accessToken } = response.data;
+
+        await EncryptedStorage.setItem('accessToken', accessToken);
+        await AsyncStorage.setItem('isLoggedIn', 'true');
+
+        setFingerBgColor('#17B897');
+        setFingerText('Success!');
+
+        setTimeout(() => {
+          setIsLoading(false);
+          closeBiometricModal(() => {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'Home' }],
+            });
+          });
+        }, 600);
+
+      } catch (err) {
+        setIsLoading(false);
+        handleBiometricError('Authentication failed');
       }
     });
   };
+
 
   const handleBiometricError = (msg: string) => {
     setFingerBgColor('#F87171');
