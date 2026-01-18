@@ -4,6 +4,8 @@ const crypto = require('crypto');
 const Wallet = require('../models/wallet');
 const { default: mongoose } = require('mongoose');
 const { encryptPrivateKey } = require('../utils/crypto');
+const KYC = require('../models/kycmodel');
+const uploadToCloudinary = require('../utils/cloudinaryUpload');
 
 const generateKeyPair = () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync('ec', {
@@ -198,4 +200,77 @@ const getUserProfile = async (req, res) => {
   }
 };
 
-module.exports = {createUserProfile, getUserProfile};
+const submitKYC = async (req, res) => {
+  try {
+    const uid = req.user.uid;
+    const {
+      fullName,
+      dob,
+      nationality,
+      idType,
+      idNumber,
+      residentialAddress,
+      city,
+      postalCode
+    } = req.body;
+
+    const existingKYC = await KYC.findOne({ uid });
+    if (existingKYC) {
+      return res.status(400).json({
+        success: false,
+        message: 'KYC already submitted'
+      });
+    }
+
+    if (!req.files?.documentImage || !req.files?.selfieImage) {
+      return res.status(400).json({
+        success: false,
+        message: 'Document image and selfie are required'
+      });
+    }
+
+    // Upload to Cloudinary
+    const documentUpload = await uploadToCloudinary(
+      req.files.documentImage[0].buffer,
+      'kyc/documents'
+    );
+
+    const selfieUpload = await uploadToCloudinary(
+      req.files.selfieImage[0].buffer,
+      'kyc/selfies'
+    );
+
+    const kyc = new KYC({
+      uid,
+      fullName,
+      dob,
+      nationality,
+      idType,
+      idNumber,
+      address: {
+        residentialAddress,
+        city,
+        postalCode
+      },
+      documentImage: documentUpload.secure_url,
+      selfieImage: selfieUpload.secure_url
+    });
+
+    await kyc.save();
+
+    return res.status(201).json({
+      success: true,
+      message: 'KYC submitted successfully',
+      data: kyc
+    });
+
+  } catch (error) {
+    console.error('KYC Upload Error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Internal server error'
+    });
+  }
+};
+
+module.exports = {createUserProfile, getUserProfile, submitKYC};
