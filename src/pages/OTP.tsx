@@ -38,7 +38,7 @@ export default function OTP({route}: ({route: OTPRouteProp})) {
     }
     try {
       const response = await verifyOtp(phoneNumber, enteredOtp);
-      console.log(response.data.token);
+      console.log(response.data);
 
       if (!response.data.success) {
           Alert.alert(
@@ -49,9 +49,9 @@ export default function OTP({route}: ({route: OTPRouteProp})) {
       }
       //Successful verification
       const {token,user,redirect} = response.data;
-      await EncryptedStorage.setItem('authToken', token);
+      await EncryptedStorage.setItem('accessToken', token);
       await EncryptedStorage.setItem('user', JSON.stringify(user));
-
+      console.log(token, user, redirect);
       await AsyncStorage.setItem('authToken', token);
       await AsyncStorage.setItem('userInfo', JSON.stringify(user));
       await AsyncStorage.setItem('status', 'otpdone');

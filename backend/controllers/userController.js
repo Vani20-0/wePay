@@ -2,7 +2,7 @@ const axios = require("axios");
 const usermodel = require("../models/usermodel");
 const otpGenerator = require("otp-generator");
 const dotenv = require('dotenv');
-const {generateToken} = require('../middleware/authorization')
+const {generateAccessToken} = require('../middleware/authorization')
 dotenv.config({path: "../.env"});
 const userProfile = require("../models/userProfile");
 
@@ -90,8 +90,7 @@ const verifyOtp = async (req, res) => {
         }
       }
     );
-
-    const token = generateToken({
+    const token = generateAccessToken({
       uid: record.uid,
       phone_number: record.phone_number
     });

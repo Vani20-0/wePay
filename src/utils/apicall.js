@@ -30,7 +30,7 @@ export const verifyOtp = (phoneNumber, otp) => {
 };
 
 export const createUserProfile = (profileData, token) => {
-  return api.post('profile/', profileData, {
+  return api.post('user/create', profileData, {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,

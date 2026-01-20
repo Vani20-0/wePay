@@ -77,3 +77,4 @@ yarn-error.log
 # dotenv environment variables file
 .env
 /src/config.js
+.vscode
