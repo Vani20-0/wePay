@@ -25,12 +25,9 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({ children }) =>
     try {
       setLoading(true);
       setError(null);
-      const result = await apiService.getUserProfile();
-      if (result.success && result.data) {
-        setProfile(result.data);
-      } else {
-        setError(result.message || 'Failed to load profile');
-      }
+      const result = await apiService.getUProfile();
+      console.log(result?.data.profile)
+      setProfile(result?.data.profile)
     } catch (err) {
       setError("Failed to load profile");
       console.error(err);

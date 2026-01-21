@@ -1,4 +1,6 @@
 // Mock data for development
+import EncryptedStorage from 'react-native-encrypted-storage';
+import {getUserProfile, } from '../utils/apicall';
 const mockUserData = {
   name: "Priyanka Ghimire",
   email: "hello123@gmail.com",
@@ -20,14 +22,21 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 // API Service - Use this structure for real APIs later
 export const apiService = {
   // Mock API methods for now
-  async getUserProfile() {
-    await delay(800); // Simulate network delay
-    return {
-      success: true,
-      data: mockUserData,
-      message: "Profile data fetched successfully"
-    };
-  },
+  async getUProfile() {
+      try {
+        const accessToken = await EncryptedStorage.getItem('accessToken');
+        console.log(accessToken)
+        if (!accessToken) {
+      throw new Error('Auth token not found');
+    }
+  
+    const response = await getUserProfile(accessToken);
+   console.log(response)
+   return response
+      } catch (error) {
+        console.log('API error:', error);
+      }
+    },
 
   async updateUserProfile(profileData: any) {
     await delay(500);

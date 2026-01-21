@@ -1,4 +1,5 @@
 const UserProfile = require('../models/userProfile');
+const User=require('../models/usermodel')
 const bcrypt = require("bcrypt");
 const crypto = require('crypto');
 const Wallet = require('../models/wallet');
@@ -173,7 +174,7 @@ const getUserProfile = async (req, res) => {
         message: 'User ID (uid) is required.',
       });
     }
-
+    const user=await User.findOne({uid});
     const userProfile = await UserProfile.findOne({uid});
     const wallet = await Wallet.findOne({uid});
     if (!userProfile) {
@@ -192,8 +193,21 @@ const getUserProfile = async (req, res) => {
 
     res.status(200).json({
       status: 'success',
-      name: userProfile.name,
       walletId: wallet.walletId,
+      profile:{
+      name: userProfile.name,
+      email: userProfile.email,
+      stats: {
+      transactions: 156,
+      received: 2100,
+      sent: 5600
+  },
+      accountInfo: {
+      phoneNumber: user.phone_number,
+      verified: user.phone_verified
+  },
+      kycVerified: true
+      }
     });
   } catch (error) {
     return next(error);

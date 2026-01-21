@@ -54,7 +54,7 @@ export default function HomePage({ navigation, route }: Props) {
   const balance = await getBalance(response.data.walletId)
   const formattedWalletId = formatWalletId(response.data.walletId);
 
-  setUsername(response.data.name);
+  setUsername(response.data.profile.name);
   setWalletId(formattedWalletId)
   setBalance(balance.data.balance);
     } catch (error) {
