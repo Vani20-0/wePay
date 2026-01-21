@@ -198,15 +198,15 @@ const getUserProfile = async (req, res) => {
       name: userProfile.name,
       email: userProfile.email,
       stats: {
-      transactions: 156,
-      received: 2100,
-      sent: 5600
+      transactions: 100,
+      received: 100,
+      sent: 100
   },
       accountInfo: {
       phoneNumber: user.phone_number,
       verified: user.phone_verified
   },
-      kycVerified: true
+      kycVerified: false
       }
     });
   } catch (error) {

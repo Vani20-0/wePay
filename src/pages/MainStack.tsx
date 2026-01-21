@@ -22,7 +22,7 @@ import OfflineBalance from './OfflineBalance';
 import Personalinfo from './ProfileSub/Personalinfo';
 import PaymentMethod from './ProfileSub/PaymentMethod';
 import KYCForm from './ProfileSub/KYCForm';
-
+import QRCode from './QRCode'
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
@@ -43,6 +43,7 @@ export type RootStackParamList = {
   Personalinfo: undefined;
   PaymentMethod: undefined;
   KYCForm: undefined;
+  QRCode: { walletId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -174,6 +175,11 @@ export default function MainStack() {
           <Stack.Screen
             name="KYCForm"
             component={KYCForm}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="QRCode"
+            component={QRCode}
             options={{ headerShown: false }}
           />
         </Stack.Navigator>

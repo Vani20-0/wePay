@@ -175,7 +175,7 @@ export default function HomePage({ navigation, route }: Props) {
                 <Text style={s`text-white text-lg font-bold tracking-wider`}>{userName}</Text>
                 <TouchableOpacity 
                   style={s`bg-white bg-opacity-20 p-2 rounded-lg`}
-                  onPress={() => navigation.navigate('QRCode')}
+                  onPress={() => navigation.navigate('QRCode',  {walletId: walletId})}
                 >
                   <Ionicons name="qr-code-2" size={24} color="white" />
                 </TouchableOpacity>
