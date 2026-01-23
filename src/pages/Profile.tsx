@@ -321,7 +321,7 @@ export default function ProfilePage() {
           <View style={s`bg-white rounded-2xl shadow-sm overflow-hidden`}>
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
-              onPress={() => console.log('Navigate to Notifications')}
+              onPress={() => navigation.navigate('Notifications')}
             >
               <View style={s`flex-row items-center gap-4`}>
                 <View

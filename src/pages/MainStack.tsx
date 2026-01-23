@@ -20,9 +20,10 @@ import Security from './ProfileSub/Security';
 import Statement from './Statement';
 import OfflineBalance from './OfflineBalance';
 import Personalinfo from './ProfileSub/Personalinfo';
+import Notifications from './ProfileSub/Notifications';
 import PaymentMethod from './ProfileSub/PaymentMethod';
 import KYCForm from './ProfileSub/KYCForm';
-import QRCode from './QRCode'
+import QRCode from './QRCode';
 export type RootStackParamList = {
   SplashScreen: undefined;
   Onboard: undefined;
@@ -30,7 +31,7 @@ export type RootStackParamList = {
   OTP: { phoneNumber: string; formData: { email: string; password: string } };
   PersonalDetails: { email: string; password: string; token: string };
   Profile: undefined;
-  Home: {uid: string};
+  Home: { uid: string };
   Complete1: undefined;
   Complete2: undefined;
   Complete3: undefined;
@@ -41,6 +42,7 @@ export type RootStackParamList = {
   OfflineBalance: undefined;
   ForgotPassword: undefined;
   Personalinfo: undefined;
+  Notifications: undefined;
   PaymentMethod: undefined;
   KYCForm: undefined;
   QRCode: { walletId: string };
@@ -51,7 +53,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export default function MainStack() {
   const [initialRoute, setInitialRoute] = useState<string | null>(null);
   const [onboardingParams, setOnboardingParams] = useState<
-    {token: string} | undefined
+    { token: string } | undefined
   >(undefined);
   useEffect(() => {
     checkAuthStatus();
@@ -61,10 +63,10 @@ export default function MainStack() {
     try {
       const token = await EncryptedStorage.getItem('refreshToken');
       const uid = await EncryptedStorage.getItem('uid');
-      console.log(token)
+      console.log(token);
       if (token) {
-          setOnboardingParams({token: token});
-          setInitialRoute('Login');
+        setOnboardingParams({ token: token });
+        setInitialRoute('Login');
       } else {
         setInitialRoute('SplashScreen');
       }
@@ -165,6 +167,11 @@ export default function MainStack() {
           <Stack.Screen
             name="Personalinfo"
             component={Personalinfo}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="Notifications"
+            component={Notifications}
             options={{ headerShown: false }}
           />
           <Stack.Screen
