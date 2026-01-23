@@ -1,10 +1,11 @@
-import React, { use } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Alert,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/MaterialIcons';
 import { useProfile } from '../services/ProfileContext';
@@ -47,11 +48,33 @@ export default function ProfilePage() {
   const handleKYCPress = () => {
     if (profile?.kycVerified) {
       console.log('Navigate to KYC details/status');
-      // TODO: Create and navigate to KYC status page
-      // navigation.navigate('KYCStatus');
     } else {
       navigation.navigate('KYCForm');
     }
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Log Out',
+      'Are you sure you want to log out?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Yes',
+          style: 'destructive',
+          onPress: () => {
+            // TODO: Clear session/auth data
+            console.log('User logged out');
+            navigation.replace('Login');
+          },
+        },
+      ],
+      { cancelable: true },
+    );
+  };
+
+  const handleHelpSupport = () => {
+    navigation.navigate('HelpSupport'); // Navigate to static Help & Support page
   };
 
   // Loading state
@@ -95,8 +118,9 @@ export default function ProfilePage() {
         colors={['#3b82f6']}
         tintColor="#3b82f6"
       />
-      {/* Header with back button */}
-      <View style={s`bg-[#2C4A6B] px-6 pt-6 pb-8 rounded-b-3xl`}>
+
+      {/* Header */}
+      <View style={s`bg-[#2C4A6B] px-6 pt-6 pb-8`}>
         <View style={s`flex-row items-center gap-3 mb-4`}>
           <View
             style={s`w-10 h-10 bg-white rounded-full items-center justify-center`}
@@ -119,7 +143,6 @@ export default function ProfilePage() {
                 <Text style={s`text-lg font-bold text-gray-800`}>
                   {profile?.name || 'Loading...'}
                 </Text>
-                {/* KYC Verification Badge */}
                 {profile?.kycVerified && (
                   <View style={s`bg-green-400 rounded-full p-1`}>
                     <Ionicons name="check" color="white" size={14} />
@@ -129,7 +152,6 @@ export default function ProfilePage() {
               <Text style={s`text-sm text-gray-500`}>
                 {profile?.email || 'loading...@gmail.com'}
               </Text>
-              {/* KYC Status Badge */}
               {!profile?.kycVerified && (
                 <TouchableOpacity
                   style={s`flex-row items-center gap-1 mt-2`}
@@ -168,7 +190,7 @@ export default function ProfilePage() {
         </View>
       </View>
 
-      {/* KYC Alert Banner - Shows only if not verified */}
+      {/* KYC Alert Banner */}
       {!profile?.kycVerified && (
         <View style={s`mx-6 mt-4`}>
           <TouchableOpacity
@@ -201,6 +223,7 @@ export default function ProfilePage() {
             Account
           </Text>
           <View style={s`bg-white rounded-2xl shadow-sm overflow-hidden`}>
+            {/* Personal Info */}
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
               onPress={() => navigation.navigate('Personalinfo')}
@@ -223,9 +246,8 @@ export default function ProfilePage() {
               <Ionicons name="chevron-right" color="#9ca3af" size={20} />
             </TouchableOpacity>
 
+            {/* Identity Verification */}
             <View style={s`h-px bg-gray-100 mx-4`} />
-
-            {/* KYC Verification Menu Item */}
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
               onPress={handleKYCPress}
@@ -265,8 +287,8 @@ export default function ProfilePage() {
               <Ionicons name="chevron-right" color="#9ca3af" size={20} />
             </TouchableOpacity>
 
+            {/* Payment Method */}
             <View style={s`h-px bg-gray-100 mx-4`} />
-
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
               onPress={() => navigation.navigate('PaymentMethod')}
@@ -289,8 +311,8 @@ export default function ProfilePage() {
               <Ionicons name="chevron-right" color="#9ca3af" size={20} />
             </TouchableOpacity>
 
+            {/* Security */}
             <View style={s`h-px bg-gray-100 mx-4`} />
-
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
               onPress={() => navigation.navigate('Security')}
@@ -375,14 +397,14 @@ export default function ProfilePage() {
         <View style={s`mt-8 gap-3`}>
           <TouchableOpacity
             style={s`bg-white border border-gray-200 rounded-2xl p-4 items-center`}
-            onPress={() => console.log('Help pressed')}
+            onPress={handleHelpSupport}
           >
             <Text style={s`text-gray-800 font-semibold`}>Help & Support</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={s`bg-red-50 border border-red-200 rounded-2xl p-4 items-center`}
-            onPress={() => console.log('Logout pressed')}
+            onPress={handleLogout}
           >
             <Text style={s`text-red-600 font-semibold`}>Log Out</Text>
           </TouchableOpacity>

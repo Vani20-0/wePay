@@ -23,6 +23,7 @@ import Personalinfo from './ProfileSub/Personalinfo';
 import Notifications from './ProfileSub/Notifications';
 import PaymentMethod from './ProfileSub/PaymentMethod';
 import AppSettings from './ProfileSub/AppSettings';
+import HelpSupport from './ProfileSub/HelpSupport';
 import KYCForm from './ProfileSub/KYCForm';
 import QRCode from './QRCode';
 export type RootStackParamList = {
@@ -45,6 +46,7 @@ export type RootStackParamList = {
   Personalinfo: undefined;
   Notifications: undefined;
   AppSettings: undefined;
+  HelpSupport: undefined;
   PaymentMethod: undefined;
   KYCForm: undefined;
   QRCode: { walletId: string };
@@ -179,6 +181,11 @@ export default function MainStack() {
           <Stack.Screen
             name="AppSettings"
             component={AppSettings}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="HelpSupport"
+            component={HelpSupport}
             options={{ headerShown: false }}
           />
           <Stack.Screen
