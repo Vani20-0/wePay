@@ -22,6 +22,7 @@ import OfflineBalance from './OfflineBalance';
 import Personalinfo from './ProfileSub/Personalinfo';
 import Notifications from './ProfileSub/Notifications';
 import PaymentMethod from './ProfileSub/PaymentMethod';
+import AppSettings from './ProfileSub/AppSettings';
 import KYCForm from './ProfileSub/KYCForm';
 import QRCode from './QRCode';
 export type RootStackParamList = {
@@ -43,6 +44,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   Personalinfo: undefined;
   Notifications: undefined;
+  AppSettings: undefined;
   PaymentMethod: undefined;
   KYCForm: undefined;
   QRCode: { walletId: string };
@@ -172,6 +174,11 @@ export default function MainStack() {
           <Stack.Screen
             name="Notifications"
             component={Notifications}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen
+            name="AppSettings"
+            component={AppSettings}
             options={{ headerShown: false }}
           />
           <Stack.Screen

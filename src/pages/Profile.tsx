@@ -349,7 +349,7 @@ export default function ProfilePage() {
 
             <TouchableOpacity
               style={s`flex-row items-center justify-between p-4`}
-              onPress={() => console.log('Navigate to Settings')}
+              onPress={() => navigation.navigate('AppSettings')}
             >
               <View style={s`flex-row items-center gap-4`}>
                 <View
